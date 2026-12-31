@@ -1,7 +1,7 @@
 // Network first, so updates arrive; cached copy when offline.
 // API responses (health data) are never cached.
-const CACHE = 'dadi-v3';
-const SHELL = ['/', '/manifest.json', '/static/css/app.css', '/static/icons/icon-192.png', '/static/img/dadi.svg',
+const CACHE = 'dadi-v4';
+const SHELL = ['/', '/manifest.json', '/static/css/app.css', '/static/icons/icon-192.png', '/static/img/dadi.svg', '/static/img/dadi-think.svg', '/static/img/dadi-happy.svg', '/static/img/dadi-care.svg', '/static/img/art-medicines.svg', '/static/img/art-records.svg', '/static/img/art-wellness.svg', '/static/img/art-appointments.svg', '/static/img/art-family.svg', '/static/img/art-firstaid.svg', '/static/img/art-settings.svg', '/static/img/art-leaves.svg',
   ...['app', 'store', 'ui', 'logic'].map(n => `/static/js/${n}.js`),
   ...['today', 'medicines', 'ask', 'records', 'wellness', 'care', 'more', 'firstaid'].map(n => `/static/js/views/${n}.js`)];
 
