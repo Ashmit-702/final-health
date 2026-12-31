@@ -1,38 +1,22 @@
-# MedGuide AI — Deploy Guide
+# Dadi Ki Dawai: Deploy Guide
 
-## Step 1: Free Groq API Key (2 mins)
-1. Go to https://console.groq.com
-2. Sign up free — no credit card needed
-3. API Keys → Create API Key → Copy it
+## Deploy on Render
+1. Get a key at https://console.groq.com (API Keys).
+2. Push this repository to GitHub.
+3. Render: New + > Web Service > pick the repository. render.yaml is read automatically.
+4. Set the environment variable GROQ_API_KEY. Several keys can be separated by commas.
+5. After deploy, open /healthz. It should show {"ai": true, "ok": true}.
 
-## Step 2: Upload to GitHub
-1. github.com → New repository → name: medguide-ai → Public
-2. Upload ALL files from this zip (keep folder structure)
-3. Commit changes
+## Environment variables
+GROQ_API_KEY       required for chat, photo reading and explanations
+GROQ_MODEL         text model (default openai/gpt-oss-120b)
+GROQ_VISION_MODEL  photo model (default qwen/qwen3.8-27b, a Groq "preview" model)
+DATA_DIR           optional folder for the encrypted family-sharing database
 
-## Step 3: Deploy on Render (free)
-1. render.com → Sign up free
-2. New + → Web Service → Connect GitHub → select medguide-ai
-3. Render auto-reads render.yaml
-4. Environment Variables → Add:
-   Key:   GROQ_API_KEY
-   Value: (your key from Step 1)
-5. Create Web Service → live in ~2 mins ✅
-
-## Files
-healthbot/
-├── app.py               ← Flask backend (all 8 routes)
-├── templates/
-│   └── index.html       ← Full frontend
-├── requirements.txt
-└── render.yaml
-
-## Features
-- 💬 AI Chat — full conversation memory
-- ⚡ AI Triage — visual urgency score (USP)
-- 💊 Drug lookup
-- 🧪 Lab result interpreter
-- 📊 Health score calculator
-- ⚖️ BMI + calories calculator
-- 🩹 12 First aid guides
-- 🚨 Emergency contacts (112, 108, iCall)
+## Things to know
+- Groq retires models. If AI stops working, check https://console.groq.com/docs/deprecations
+  and change the two model variables. No code change is needed.
+- Without DATA_DIR the family database is temporary. It is rebuilt when the sharer
+  next opens the app. Point DATA_DIR at a persistent disk to avoid the gap.
+- HTTPS is required for the microphone, notifications, install and family sharing.
+  Render provides it.
