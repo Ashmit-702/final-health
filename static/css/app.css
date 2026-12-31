@@ -2,7 +2,8 @@
    Colour roles: teal = actions and navigation, forest = headings, sage = calm brand,
    green = good, amber = attention, red = critical only, terracotta = Dadi. */
 :root{
-  --bg:#fbf7f0;--surface:#fffdf9;--raised:#fff;--soft:#f2eee4;--text:#22332d;--muted:#56685f;--border:#e6ded0;
+  --bg:#fff4e3;--surface:#fffcf6;--raised:#fff;--soft:#f8ecd9;--text:#33241c;--muted:#6a5648;--border:#efdcc2;
+  --marigold:#f2a52b;--sun-soft:#ffe9bd;--rose:#b02f54;--rose-soft:#fde3e4;--print:.05;
   --teal:#0f6e68;--teal-dark:#0a5752;--teal-soft:#e2f2ee;--forest:#1f4436;--sage:#6f957f;--sage-soft:#e9f0e8;
   --primary:var(--teal);--primary-dark:var(--teal-dark);--on-primary:#fff;
   --green:#22663e;--green-soft:#e4f3e7;--amber:#7a5200;--amber-soft:#fdf0d1;--red:#a8281c;--red-soft:#fcebe7;
@@ -17,6 +18,7 @@
 }
 /* Dark: forest and charcoal, with accents re-tuned for contrast rather than inverted. */
 :root[data-theme=dark]{
+  --marigold:#f2b84f;--sun-soft:#3a2d15;--rose:#ff9fb6;--rose-soft:#3d2029;--print:.045;
   --bg:#0f1613;--surface:#17211d;--raised:#1c2823;--soft:#22302a;--text:#ece9df;--muted:#a8b9af;--border:#2d3f37;
   --teal:#6bd0c0;--teal-dark:#8fe0d2;--teal-soft:#163631;--forest:#cfe6d8;--sage:#8fb59e;--sage-soft:#1d2e26;
   --on-primary:#06231f;
@@ -40,10 +42,10 @@ html[data-size=xlarge]{font-size:20px}
 html[data-size=normal]{font-size:16px}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;transition:background-color .3s,color .3s}
-/* Slow ambient light behind everything. */
+/* Soft light behind everything. */
 body::before,body::after{content:'';position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;pointer-events:none;opacity:.55}
-body::before{right:-25vmax;top:-30vmax;background:radial-gradient(circle,var(--dadi-soft),transparent 65%);animation:drift 26s ease-in-out infinite alternate}
-body::after{left:-25vmax;bottom:-30vmax;background:radial-gradient(circle,var(--teal-soft),transparent 65%);animation:drift 32s ease-in-out infinite alternate-reverse}
+body::before{right:-25vmax;top:-30vmax;background:radial-gradient(circle,var(--dadi-soft),transparent 65%)}
+body::after{left:-25vmax;bottom:-30vmax;background:radial-gradient(circle,var(--teal-soft),transparent 65%)}
 h1,h2,h3{line-height:1.22;margin:0 0 .5rem}
 h1,h2{font-family:var(--serif);color:var(--forest);letter-spacing:-.012em}
 h1{font-size:clamp(1.6rem,1.2rem + 1.6vw,2.15rem)}h2{font-size:1.2rem}h3{font-size:1rem}
@@ -192,7 +194,7 @@ input[type=checkbox],input[type=radio]{width:26px;height:26px;min-height:0;flex:
 .hero h1,.hero h2{color:#fff}
 .hero::before{content:'';position:absolute;right:-60px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,160,.38),transparent 65%);animation:breathe 7s ease-in-out infinite}
 .hero[data-time=night]::before{background:radial-gradient(circle,rgba(190,214,255,.28),transparent 65%)}
-.hero::after{content:'';position:absolute;right:0;bottom:0;width:340px;height:120px;background:url(/static/img/art-leaves.svg) no-repeat bottom right/contain;opacity:.35;pointer-events:none}
+.hero::after{content:'';position:absolute;right:0;bottom:0;pointer-events:none}
 .hero-main{position:relative;z-index:1;display:flex;gap:28px;align-items:center}
 .eyebrow{margin:0 0 4px;font-size:.9rem;font-weight:600;letter-spacing:.02em;color:#ffe2b8}
 .dadi-btn{border:0;background:none;padding:0;cursor:pointer;border-radius:50%;flex:none}
@@ -261,6 +263,10 @@ body[data-section=ask] #view{display:flex;flex-direction:column;min-height:calc(
 .msg ul,.msg ol{margin:.3rem 0 .6rem;padding-left:1.3rem}
 .sources{border-top:1px solid var(--border);margin:10px 0;padding-top:8px;font-size:.85rem}
 .welcome{text-align:center;padding:34px 22px;background:linear-gradient(180deg,var(--dadi-soft),var(--surface) 60%)}
+.next-dose .grow{flex-basis:9rem}
+[data-form=task] .grow{flex-basis:12rem}
+.welcome-scene{width:min(340px,86%);height:auto}
+.empty img{margin-bottom:10px}
 .welcome h2{justify-content:center;font-size:1.6rem;color:var(--dadi);margin-top:20px}
 .starters{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin-top:20px;text-align:left}
 .starters button{display:flex;gap:12px;align-items:center;min-height:68px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--border);background:var(--raised);color:var(--text);font:600 .93rem var(--font);text-align:left;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,border-color .2s}
@@ -319,6 +325,113 @@ details[open]>:not(summary){animation:rise .35s var(--ease)}
 .aid-list summary>.badge{justify-self:start;white-space:nowrap;line-height:1.5;margin-top:4px}
 .aid-list summary::after{grid-column:3;grid-row:1/3;align-self:center}
 
+/* ==================== Aangan: Dadi and Gudiya's courtyard ==================== */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.icon-only{width:48px;padding:0}
+
+/* Block-print cloth behind the page. */
+html{background:var(--bg)}
+body{background:transparent}
+.layout::before{content:'';position:fixed;inset:0;z-index:-1;background:url(/static/img/art-print.svg) 0 0/90px;opacity:var(--print);pointer-events:none}
+
+/* Cards take turns wearing different colours. */
+.grid>.card:nth-of-type(4n+2),.grid>.stack:nth-child(2)>.card:nth-of-type(odd){--accent:var(--rose);--accent-soft:var(--rose-soft)}
+.grid>.card:nth-of-type(4n+3),.grid>.stack:nth-child(1)>.card:nth-of-type(even){--accent:var(--amber);--accent-soft:var(--sun-soft)}
+.grid>.card:nth-of-type(4n+4),.grid>.stack:nth-child(2)>.card:nth-of-type(even){--accent:var(--plum);--accent-soft:var(--plum-soft)}
+.grid>.card,.grid>.stack>.card{border-color:color-mix(in srgb,var(--accent) 20%,var(--border));background:linear-gradient(180deg,var(--accent-soft),var(--surface) 110px)}
+.card>h2 .ico{background:var(--raised)}
+.stat:nth-child(1){background:var(--green-soft)}.stat:nth-child(2){background:var(--teal-soft)}
+.stat:nth-child(3){background:var(--sun-soft)}.stat:nth-child(4){background:var(--rose-soft)}
+.stat{border-color:transparent;color:var(--text)}
+.stat .ring>svg:not(.ico) circle:first-child{stroke:color-mix(in srgb,var(--raised) 80%,transparent)}
+.page-head{background:linear-gradient(110deg,var(--accent-soft),var(--sun-soft))}
+.tiles.big .tile:nth-child(3n+1) .ico{background:var(--teal-soft);color:var(--teal)}
+.tiles.big .tile:nth-child(3n+2) .ico{background:var(--rose-soft);color:var(--rose)}
+.tiles.big .tile:nth-child(3n) .ico{background:var(--sun-soft);color:var(--amber)}
+body[data-section=help]{--accent:var(--rose);--accent-soft:var(--rose-soft)}
+body[data-section=help] .page-head::after{background-image:url(/static/img/art-help.svg)}
+
+/* ---------- home scene: the sky follows the clock ---------- */
+.hero,.hero[data-time]{--ink:#46281a;--ink-soft:#8a3f1d;color:var(--ink);padding:0;min-height:380px}
+.hero[data-time=morning]{background:linear-gradient(180deg,#ffd9a0,#ffeccb 60%,#fbd7a6)}
+.hero[data-time=afternoon]{background:linear-gradient(180deg,#bfe6e0,#fdf0cf 62%,#f9d9a6)}
+.hero[data-time=evening]{background:linear-gradient(180deg,#f7b27c,#fcd3a4 55%,#f3b79a)}
+.hero[data-time=night]{--ink:#fff6e3;--ink-soft:#ffd998;background:linear-gradient(180deg,#1c2850,#3c3a6c 60%,#5d4468)}
+:root[data-theme=dark] .hero{--ink:#fff3df;--ink-soft:#ffcf8f}
+:root[data-theme=dark] .hero[data-time=morning]{background:linear-gradient(180deg,#4a3322,#5b4027 60%,#49301f)}
+:root[data-theme=dark] .hero[data-time=afternoon]{background:linear-gradient(180deg,#1d443f,#4b4128 65%,#4a321f)}
+:root[data-theme=dark] .hero[data-time=evening]{background:linear-gradient(180deg,#5a2f20,#663f2b 55%,#51303a)}
+.hero h1{color:var(--ink);font-size:clamp(1.7rem,1.2rem + 2.2vw,2.6rem)}
+.hero .eyebrow{color:var(--ink-soft)}
+.hero::before{right:auto;left:46%;top:44px;width:96px;height:96px;background:radial-gradient(circle,#fff7d6 0 34%,rgba(255,226,140,.55) 36%,transparent 70%)}
+.hero[data-time=night]::before{background:radial-gradient(circle,#fdf6df 0 30%,rgba(200,214,255,.35) 32%,transparent 70%)}
+.hero::after,.hero[data-time]::after{display:block;top:0;bottom:auto;left:0;right:0;width:auto;height:56px;background:url(/static/img/art-toran.svg) 0 0/112px 56px repeat-x;opacity:1}
+.hero-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:'words stage' 'ask stage';grid-template-rows:1fr auto;gap:0 20px;align-items:end;padding:74px 20px 0 32px;text-align:left}
+.hero-words{grid-area:words}
+.hero-ask{grid-area:ask;padding-bottom:30px}
+.hero-stage{grid-area:stage;display:flex;flex-direction:column;align-items:center}
+.scene-btn{display:block;width:100%;max-width:540px;padding:0;border:0;background:none;cursor:pointer;border-radius:var(--r-l)}
+.scene-btn img{display:block;width:100%;height:auto;transition:transform .3s var(--ease)}
+.scene-btn:hover img{transform:translateY(-3px)}.scene-btn:active img{transform:scale(.985)}
+.hero .speech{margin:0 0 6px;border-radius:22px;box-shadow:0 8px 20px rgba(70,40,20,.14)}
+.hero .speech::after{content:'';position:absolute;left:44%;bottom:-9px;border:10px solid transparent;border-top-color:#fffaf2;border-bottom:0}
+.hero .ask-bar{margin:14px 0 12px;box-shadow:0 10px 24px rgba(90,50,20,.18)}
+.hero-chips button{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,transparent);background:color-mix(in srgb,var(--raised) 45%,transparent)}
+.hero-chips button:hover{background:color-mix(in srgb,var(--raised) 75%,transparent)}
+:root[data-theme=light] .hero[data-time=night] .hero-chips button,:root[data-theme=dark] .hero-chips button{background:rgba(255,255,255,.12)}
+.hero-chips .guide-btn{background:#c93f62!important;border-color:#c93f62;color:#fff}
+
+/* ---------- Gudiya's help strip and page foot ---------- */
+.helper{position:relative;display:flex;align-items:center;gap:16px;margin:26px 0 20px;padding:12px 20px 12px 100px;min-height:84px;border-radius:var(--r-l);background:var(--sun-soft);border:1px solid color-mix(in srgb,var(--marigold) 45%,var(--border))}
+.helper img{position:absolute;left:18px;bottom:4px;height:108px;width:66px}
+.helper p{flex:1;margin:0}
+.helper strong{display:block;font-family:var(--serif);color:var(--rose)}
+.page-foot{margin:44px 0 0;padding-bottom:max(92px,12%);background:url(/static/img/art-foot.svg) repeat-x bottom center/auto 88px;text-align:center}
+.page-foot p{display:inline-flex;align-items:center;gap:12px;font:italic 1.08rem var(--serif);color:var(--dadi)}
+:root[data-theme=dark] .page-foot{background-blend-mode:normal}
+
+/* ---------- mood, plant, quiz, breathing ---------- */
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.moods button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 2px;border:2px solid transparent;border-radius:var(--r);background:none;color:var(--text);font:600 .82rem var(--font);cursor:pointer;transition:transform .25s var(--ease),background .2s}
+.moods button:hover{background:var(--soft);transform:translateY(-4px)}
+.moods button[aria-pressed=true]{background:var(--raised);border-color:var(--accent)}
+.moods svg{width:min(52px,100%)}
+.moods button[aria-pressed=true] svg{animation:pop .5s var(--ease)}
+.dadi-line{display:flex;align-items:center;gap:14px;margin:16px 0;font:italic 1.05rem var(--serif)}
+.help-link{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text)}
+.help-link strong{font:700 1.1rem var(--serif);color:var(--forest)}
+.help-link .ico{width:46px;height:46px;padding:11px;border-radius:50%;background:var(--teal);color:var(--on-primary)}
+.garden-body{display:flex;align-items:center;gap:18px}
+.plant{flex:none;width:132px}
+.stalk{transform-origin:70px 106px;animation:sway 6s ease-in-out infinite}
+#view.enter .leaf{animation:fade-in .5s backwards;animation-delay:calc(.3s + var(--i)*.14s)}
+.garden-line{font:italic 1.05rem var(--serif)}
+.ticks{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.ticks li{display:flex;align-items:center;gap:10px;color:var(--muted)}
+.ticks .ico{width:28px;height:28px;padding:6px;border-radius:50%;background:var(--soft)}
+.ticks .done{color:var(--green);font-weight:600}.ticks .done .ico{background:var(--green-soft)}
+.quiz-q{display:flex;align-items:center;gap:14px;font:600 1.08rem var(--serif)}
+.quiz-q img{border-radius:50%;flex:none}
+.breath{text-align:center}
+.breath .row{justify-content:center;margin-bottom:14px}
+.breath-ball{display:grid;place-items:center;width:150px;height:150px;margin:44px auto 50px;border-radius:50%;background:radial-gradient(circle,var(--teal-soft) 40%,color-mix(in srgb,var(--teal) 45%,transparent));transition:transform 5s ease-in-out}
+.breath-ball.in{transform:scale(1.5)}
+.breath-ball .dadi-face{width:84px;height:84px}
+.breath-word{font:600 1.25rem var(--serif);color:var(--forest)}
+.breath-count{font:700 2rem var(--serif);color:var(--teal);margin:0}
+.calm .dadi-face.big{width:84px;height:84px;margin:4px}
+.help-card dl{margin:0 0 14px}.help-card dt{font-weight:700;font-size:.86rem;color:var(--muted)}.help-card dd{margin:0 0 8px}
+
+/* ---------- guided tour ---------- */
+.tour{position:fixed;inset:0;z-index:60}
+.tour-spot{position:fixed;border-radius:20px;border:3px solid #ffc34d;box-shadow:0 0 0 200vmax rgba(24,16,10,.66);transition:all .4s var(--ease)}
+.tour-box{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:16px;width:min(620px,calc(100vw - 24px));padding:18px;border-radius:var(--r-l);background:var(--surface);box-shadow:0 20px 60px rgba(0,0,0,.4);animation:fade-in .3s}
+.tour-box.top{bottom:auto;top:18px}
+.tour-box>img{width:92px;flex:none}
+.tour-who{margin:0;font:700 1.1rem var(--serif);color:var(--rose)}
+.tour-text{font-size:1.12rem}
+
+
 /* ---------- overlays ---------- */
 dialog{border:0;border-radius:var(--r-l);padding:0;width:min(580px,94vw);max-height:90vh;background:var(--surface);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.35)}
 dialog[open]{animation:sheet .32s var(--ease)}
@@ -351,7 +464,6 @@ dialog[open]::backdrop{animation:fade-in .3s}
 @keyframes from-left{from{opacity:0;transform:translateX(-18px)}}
 @keyframes from-right{from{opacity:0;transform:translateX(18px)}}
 @keyframes float{50%{transform:translateY(-7px)}}
-@keyframes drift{to{transform:translate(-6vmax,5vmax) scale(1.12)}}
 @keyframes ripple{0%{transform:scale(.96);opacity:.65}100%{transform:scale(1.28);opacity:0}}
 @keyframes breathe{50%{opacity:.6;transform:scale(1.08)}}
 @keyframes bounce{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-6px);opacity:1}}
@@ -414,6 +526,28 @@ dialog[open]::backdrop{animation:fade-in .3s}
   .topbar .btn-danger{padding:8px 12px;font-size:.92rem}
   .theme-btn{width:42px;height:42px;min-height:42px}
 }
+@keyframes sway{50%{transform:rotate(2.5deg)}}
+@media(max-width:860px){
+  .hero-main{padding:70px 14px 0 20px}
+}
+@media(max-width:600px){
+  .hero,.hero[data-time]{padding:0;min-height:0}
+  .hero-main{grid-template-columns:minmax(0,1fr);grid-template-areas:'words' 'stage' 'ask';grid-template-rows:none;padding:64px 16px 0;gap:8px;text-align:center}
+  .hero::before{display:none}
+  .hero-ask{padding-bottom:20px}
+  .hero-chips button:nth-child(3){display:inline-block}
+  .hero-chips .guide-btn{width:100%}
+  .helper{flex-wrap:wrap;padding:14px 14px 14px 92px;margin-top:22px}
+  .helper p{flex-basis:100%}.helper .btn{width:100%}
+  .card>h2 .small{display:none}
+  .moods button{font-size:.76rem}
+  .plant{width:104px}
+  .garden-body{gap:10px}
+  .tour-box{flex-direction:row;gap:10px;padding:14px}
+  .tour-box>img{width:58px;align-self:flex-start}
+  .tour-box .btn{padding:8px 14px;min-height:46px}
+}
+@media print{.layout::before,.helper,.page-foot{display:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media print{
   .topbar,.nav,.no-print,#toasts,.page-head{display:none!important}
