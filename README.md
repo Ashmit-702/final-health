@@ -4,7 +4,7 @@ A daily health companion for elderly people in India and their families.
 
 - **Today:** medicines due, checklist, appointments, water and walking.
 - **Medicines:** schedule, history, refill warning, repeated-ingredient and interaction warnings, prescription reading, calendar alarms.
-- **Ask Dadi:** text and voice in 11 languages, with sources where available and rule-based emergency warnings.
+- **Ask Dadi:** text and voice in 12 languages, including Bhojpuri, with sources where available and rule-based emergency warnings.
 - **Records:** lab report explanation and comparison, vital readings, search.
 - **Family care:** emergency contacts and end-to-end encrypted read-only sharing.
 - **Also:** wellness log, doctor visit summary, offline first aid.
