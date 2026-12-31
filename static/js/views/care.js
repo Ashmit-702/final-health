@@ -64,10 +64,11 @@ export function family() {
         <label class="field">Family link<input readonly value="${esc(link(f))}" id="family-link"></label>
         <div class="row"><button class="btn btn-primary" data-action="family-copy">Copy link</button>
           <a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('My medicine status (private link): ' + link(f))}">Send on WhatsApp</a>
-          <button class="btn btn-danger" data-action="family-stop">Stop sharing</button></div>
+          <button class="btn btn-caution" data-action="family-stop">Stop sharing</button></div>
         <p class="small muted">Your family sees updates only after your app has been opened and is online.</p>`
       : `
         <p>A family member can see your medicines and whether each dose was marked. It is encrypted on this phone, so our server cannot read it.</p>
+        <ol class="steps"><li>Choose what to share</li><li>Send the private link to someone you trust</li><li>Stop sharing whenever you like</li></ol>
         <form data-form="share">
           <p><strong>Always shared:</strong> your name, medicine list and whether doses were marked.</p>
           <label class="check"><input type="checkbox" name="medical"> Also share medical details and emergency contacts</label>
