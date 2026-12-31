@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+<style>
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.wave{transform-origin:84px 112px;animation:wave 2.6s ease-in-out infinite}
+.sway{transform-box:fill-box;transform-origin:50% 100%;animation:sway 5s ease-in-out infinite}
+.bob{animation:bob 4.5s ease-in-out infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}15%,45%{transform:rotate(-14deg)}30%{transform:rotate(9deg)}}
+@keyframes sway{50%{transform:rotate(3deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><clipPath id="c"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#c)"><rect width="120" height="120" fill="#ffe9bd"/><path d="M24 124c2-22 16-30 36-30s34 8 36 30Z" fill="#f2a52b"/><path d="M50 84h20v14H50Z" fill="#d99a70"/><path d="M31 60c-12 12-14 30-9 50M89 60c12 12 14 30 9 50" fill="none" stroke="#33231c" stroke-width="13" stroke-linecap="round"/>
+<path d="m22 104-10-6 1 13 9-3 9 5 0-13ZM98 104l10-6-1 13-9-3-9 5 0-13Z" fill="#c93f62"/>
+<circle cx="60" cy="54" r="34" fill="#33231c"/>
+<circle cx="33" cy="66" r="5" fill="#d99a70"/><circle cx="87" cy="66" r="5" fill="#d99a70"/><circle cx="33" cy="73" r="2.400" fill="#f2b233"/><circle cx="87" cy="73" r="2.400" fill="#f2b233"/>
+<path d="M34 60c0-18 12-26 26-26s26 8 26 26c0 19-12 31-26 31S34 79 34 60Z" fill="#e5ac84"/>
+<path d="M32 60c-2-20 12-31 28-31s30 11 28 31c-6-10-16-15-24-20-6 8-22 10-32 20Z" fill="#33231c"/>
+<path d="M44 55q5-3 9-1M67 54q5-2 9 1" fill="none" stroke="#33231c" stroke-width="2" stroke-linecap="round"/>
+<g class="blink"><ellipse cx="49" cy="64" rx="4" ry="5" fill="#33231c"/><ellipse cx="71" cy="64" rx="4" ry="5" fill="#33231c"/><circle cx="50.500" cy="62" r="1.500" fill="#fff"/><circle cx="72.500" cy="62" r="1.500" fill="#fff"/></g><circle cx="60" cy="51" r="1.800" fill="#c93f62"/>
+<circle cx="42" cy="75" r="5" fill="#ee8272" opacity=".5"/><circle cx="78" cy="75" r="5" fill="#ee8272" opacity=".5"/>
+<path d="M50 76q10 12 20 0Z" fill="#8d3f33"/><path d="M53 77h14l-2 2.500H55Z" fill="#fff"/>
+<g fill="#f2a52b"><circle cx="84" cy="33" r="5"/><circle cx="91" cy="38" r="5"/><circle cx="83" cy="42" r="5"/><circle cx="77" cy="36" r="5"/></g><circle cx="84" cy="38" r="4" fill="#d9691e"/></g>
+</svg>
