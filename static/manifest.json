@@ -4,8 +4,8 @@
   "description": "Medicines, health records and a careful AI health helper",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf6f0",
-  "theme_color": "#46735f",
+  "background_color": "#fbf7f0",
+  "theme_color": "#1f4436",
   "icons": [
     { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
