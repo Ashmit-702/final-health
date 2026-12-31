@@ -2,46 +2,46 @@
 import { state, update, save } from '../store.js';
 import { actions, forms, view, $, esc, icon, errorBox, api, toast, markdown, emergencyHtml, aiConsent, speak, download, VOICE_LANG } from '../ui.js';
 
-export const LANGS = { auto: 'Same as my message', en: 'English', hi: 'हिन्दी', hinglish: 'Hinglish', bho: 'भोजपुरी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', mr: 'मराठी', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' };
+export const LANGS = { auto: 'As I type', en: 'English', hi: 'हिन्दी', hinglish: 'Hinglish', bho: 'भोजपुरी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', mr: 'मराठी', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' };
 
 const STARTERS = [
-  'I have had fever and body ache since yesterday', 'What does HbA1c mean?',
-  'I feel dizzy when I stand up', 'What food is good for high blood pressure?',
-  'मुझे रात को नींद नहीं आती', 'Questions I should ask my doctor about knee pain',
+  ['wind', 'I have had fever and body ache since yesterday'], ['file', 'What does HbA1c mean?'],
+  ['brain', 'I feel dizzy when I stand up'], ['food', 'What food is good for high blood pressure?'],
+  ['bed', 'मुझे रात को नींद नहीं आती'], ['bone', 'Questions I should ask my doctor about knee pain'],
 ];
 
 let busy = false, recognition = null;
 
-const fromDadi = html => `<div class="turn"><span class="dadi-face" aria-hidden="true"></span><div class="msg">${html}</div></div>`;
-const thinking = () => fromDadi('<span role="status">Dadi is thinking <span class="typing"><i></i><i></i><i></i></span></span>');
+const fromDadi = (html, mood = '') => `<div class="turn"><span class="dadi-face ${mood}" aria-hidden="true"></span><div class="msg">${html}</div></div>`;
+const thinking = () => fromDadi('<span role="status">Dadi is thinking <span class="typing"><i></i><i></i><i></i></span></span>', 'think');
 
 function bubble(m, i) {
   if (m.role === 'user') return `<div class="msg user">${esc(m.content)}</div>`;
-  if (m.error) return `${emergencyHtml(m.emergency)}${fromDadi(`${errorBox(m.content)}<button class="btn" data-action="retry">Try again</button>`)}`;
+  if (m.error) return `${emergencyHtml(m.emergency)}${fromDadi(`${errorBox(m.content)}<button class="btn" data-action="retry">Try again</button>`, 'care')}`;
   const sources = m.sources?.length
     ? `<div class="sources"><strong>Sources</strong><ol>${m.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>, ${esc(s.publisher)}</li>`).join('')}</ol></div>`
     : '<div class="sources muted">General AI information, not checked against a source. Confirm anything important with a doctor.</div>';
   return `${emergencyHtml(m.emergency)}${fromDadi(`${markdown(m.content)}${sources}
     <div class="row"><button class="btn btn-small" data-action="speak" data-i="${i}">${icon('volume')} Read aloud</button>
     <button class="btn btn-small" data-action="copy" data-i="${i}">Copy</button>
-    <button class="btn btn-small" data-action="save-answer" data-i="${i}">Save</button></div>`)}`;
+    <button class="btn btn-small" data-action="save-answer" data-i="${i}">Save</button></div>`, m.emergency?.length ? 'care' : '')}`;
 }
 
 function renderChat(extra = '') {
   const box = $('#chat');
   if (!box) return;
   box.innerHTML = (state.chat.length ? state.chat.map(bubble).join('') : `<div class="card welcome">
-      <span class="halo"><span class="dadi-face big" aria-hidden="true"></span></span>
+      <span class="halo"><span class="dadi-face big happy" aria-hidden="true"></span></span>
       <h2>Aao beta, baitho. What is troubling you?</h2>
       <p class="muted">Type or press the microphone. Dadi gives general health information, not a diagnosis.</p>
-      <div class="chips">${STARTERS.map(s => `<button class="btn btn-small" data-action="starter" data-text="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`) + extra;
+      <div class="starters">${STARTERS.map(([i, q]) => `<button data-action="starter" data-text="${esc(q)}">${icon(i)}<span>${esc(q)}</span></button>`).join('')}</div></div>`) + extra;
   const last = box.lastElementChild;
   if (state.chat.length) (extra ? last : box.querySelector('.msg.user:last-of-type') || last)?.scrollIntoView({ behavior: 'smooth', block: extra ? 'end' : 'start' });
 }
 
 export function ask() {
   view().innerHTML = `
-  <div class="page-head"><div class="chat-head"><span class="dadi-face" aria-hidden="true"></span><div><h1>Ask Dadi</h1><p><span class="online"></span>Your AI Dadi, in your language</p></div></div>
+  <div class="chat-bar"><div class="chat-head"><span class="dadi-face" aria-hidden="true"></span><div><h1>Ask Dadi</h1><p><span class="online"></span>Your AI Dadi, in your language</p></div></div>
     <div class="row">
       <select data-change="lang" aria-label="Answer language" style="width:auto">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${state.settings.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
       <button class="btn btn-small" data-action="chat-clear">New chat</button></div></div>
@@ -96,6 +96,12 @@ async function sendMessage(message) {
 
 forms.ask = f => sendMessage(f.message.value.trim());
 actions.starter = el => sendMessage(el.dataset.text);
+// From the home screen: open the chat first (routing closes dialogs), then send.
+actions['quick-ask'] = el => {
+  const text = el.dataset.text;
+  location.hash = '#/ask';
+  setTimeout(() => sendMessage(text), 80);
+};
 actions.retry = () => {
   const lastUser = [...state.chat].reverse().find(m => m.role === 'user');
   if (!lastUser) return;
