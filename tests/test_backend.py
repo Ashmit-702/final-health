@@ -213,3 +213,19 @@ def test_reply_language_follows_the_latest_message_by_default(client, monkeypatc
     calls = fake_llm(monkeypatch, "ok")
     client.post("/api/chat", json={"message": "mujhe bukhar hai", "language": language})
     assert "LATEST message" in calls[0][0]["content"]
+
+
+@pytest.mark.parametrize("text,rule", [
+    ("हमार छाती में बहुत दरद होता", "cardiac"),
+    ("बाबूजी के साँस नइखे आवत", "breathing"),
+    ("अब जिए के मन नइखे", "suicide"),
+    ("hamra chhati me darad ba", "cardiac"),
+])
+def test_bhojpuri_red_flags(text, rule):
+    assert rule in [e["id"] for e in safety.detect_emergency(text)]
+
+
+def test_bhojpuri_can_be_chosen(client, monkeypatch):
+    calls = fake_llm(monkeypatch, "ok")
+    client.post("/api/chat", json={"message": "नमस्ते", "language": "bho"})
+    assert "Reply in Bhojpuri" in calls[0][0]["content"]
