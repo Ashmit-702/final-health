@@ -13,6 +13,7 @@ import { firstaid } from './views/firstaid.js';
 
 const routes = { today, medicines, ask, records, wellness, family, more, appointments, summary, settings, firstaid };
 let current = 'today';
+let entering;
 
 function route(moved = true) {
   if (location.hash && !location.hash.startsWith('#/')) return; // in-page anchor such as "skip to content"
@@ -28,9 +29,11 @@ function route(moved = true) {
   else routes[current]();
   if (moved) {
     window.scrollTo(0, 0);
-    view().classList.remove('fade');
+    view().classList.remove('enter');
     void view().offsetWidth;
-    view().classList.add('fade');
+    view().classList.add('enter');
+    clearTimeout(entering);
+    entering = setTimeout(() => view().classList.remove('enter'), 900);
   }
 }
 
