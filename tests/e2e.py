@@ -1,7 +1,9 @@
 """Browser test of the real app with a fake AI model.
 
     pip install -r requirements-dev.txt
-    python tests/e2e.py [screenshot-folder]     # uses installed Google Chrome
+    python tests/e2e.py [screenshot-folder] [phone|tablet|desktop]     # uses installed Google Chrome
+
+Name a size to run it alone; separate sizes can run at the same time.
 """
 import json
 import os
@@ -19,6 +21,9 @@ from dadi import knowledge, llm  # noqa: E402
 from dadi.family import FamilyStore  # noqa: E402
 
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
+ONLY = sys.argv[2] if len(sys.argv) > 2 else ""
+SIZES = [s for s in (("phone", (360, 780)), ("tablet", (820, 1100)), ("desktop", (1366, 850))) if ONLY in ("", s[0])]
+assert SIZES, "unknown size: " + ONLY
 
 
 def fake_complete(messages, **kwargs):
@@ -55,6 +60,67 @@ def watch(page, label):
 
 def overflow(page):
     return page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+
+
+AUDIT = """() => {
+  const out = [];
+  const rgb = c => { const m = c.match(/[\\d.]+/g); if (!m) return null; const s = c.startsWith('color(') ? 255 : 1;
+    return [m[0] * s, m[1] * s, m[2] * s, m[3] === undefined ? 1 : +m[3]]; };
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+    return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  // Solid background behind an element; gradients are judged by eye from the screenshots.
+  const behind = el => { for (; el; el = el.parentElement) { const s = getComputedStyle(el);
+      if (s.backgroundImage !== 'none') return null; const c = rgb(s.backgroundColor); if (c && c[3] > .9) return c; }
+    return rgb(getComputedStyle(document.body).backgroundColor); };
+  const seen = el => el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+  for (const el of document.querySelectorAll('button, a[href], input, select, textarea, summary')) {
+    if (!seen(el) || el.classList.contains('skip-link')) continue;
+    const name = el.getAttribute('aria-label') || el.textContent.trim() || el.labels?.[0]?.innerText || el.getAttribute('placeholder');
+    if (!name) out.push('control without a name: ' + el.outerHTML.slice(0, 80));
+    const r = el.getBoundingClientRect();
+    if (el.matches('button, .btn, select') && (r.height < 38 || r.width < 38)) out.push(`small target ${Math.round(r.width)}x${Math.round(r.height)}: ${el.outerHTML.slice(0, 80)}`);
+  }
+  for (const el of document.querySelectorAll('#view *, .nav *, .topbar *, dialog[open] *')) {
+    if (!seen(el) || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+    const fg = rgb(getComputedStyle(el).color), bg = behind(el);
+    if (!fg || !bg || el.closest('.nav [aria-current=page], .skip-link, option')) continue;
+    const [a, b] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+    const ratio = (a + .05) / (b + .05);
+    if (ratio < 4.3) out.push(`low contrast ${ratio.toFixed(2)}: "${el.textContent.trim().slice(0, 40)}"`);
+  }
+  return [...new Set(out)];
+}"""
+
+
+def audit(page, where):
+    problems.extend(f"{where}: {issue}" for issue in page.evaluate(AUDIT))
+
+
+def interactions(page, label):
+    """The new home-screen and wellness controls really do something."""
+    for theme in ("light", "dark"):
+        page.goto(BASE + "/#/medicines")
+        for action, file in (("sos", "sos"), ("med-add", "addmed")):
+            page.click(f"[data-action={action}]")
+            page.wait_for_timeout(500)
+            audit(page, f"{label} {theme} dialog {file}")
+            page.screenshot(path=os.path.join(SHOTS, f"{label}-{theme}-{file}.png"))
+            page.click("[data-action=close-dialog]")
+        page.click("[data-action=theme]")
+    page.goto(BASE + "/#/today")
+    before = page.locator("#dadi-speech").inner_text()
+    page.click("[data-action=dadi-says]")
+    expect(page.locator("#dadi-speech")).not_to_have_text(before)
+    page.click("[data-action=quick-ask] >> nth=0")
+    expect(page.locator(".msg.user").last).to_contain_text("tired")
+    expect(page.locator("#chat .turn").last).to_contain_text("In short")
+    page.goto(BASE + "/#/wellness")
+    page.click(".glass >> nth=3")
+    expect(page.locator(".glass.full")).to_have_count(4)
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(BASE + "/#/today")
+    assert page.evaluate("getComputedStyle(document.querySelector('.dadi-face.big')).animationName") == "none", label
+    page.emulate_media(reduced_motion="no-preference")
 
 
 def journey(page):
@@ -118,6 +184,10 @@ def journey(page):
     expect(page.locator("#report-text")).to_have_value("Haemoglobin: 10.2 g/dL (12-15)\nTSH: 6.5 mIU/L")
     page.click("[data-form=report] button")
     expect(page.locator("#record-list")).to_contain_text("2 outside range")
+    page.locator("#record-list details").first.evaluate("d => { d.open = true; d.scrollIntoView({behavior: 'instant', block: 'center'}); }")
+    page.wait_for_timeout(1300)
+    audit(page, "open report")
+    page.screenshot(path=os.path.join(SHOTS, f"report-{page.viewport_size['width']}.png"))
     page.fill("#record-search", "zzz")
     expect(page.locator("#record-list details").first).to_be_hidden()
     page.fill("#record-search", "tsh")
@@ -174,6 +244,9 @@ def family_flow(browser, page):
     expect(other.locator("#care")).to_contain_text("Kamla")
     expect(other.locator("#care")).to_contain_text("Dolo 650")
     assert "98765" not in other.inner_text("#care"), "medical details shared without consent"
+    other.wait_for_timeout(1000)
+    audit(other, "family view")
+    other.screenshot(path=os.path.join(SHOTS, f"family-view-{page.viewport_size['width']}.png"))
 
     record = page.request.get(BASE + "/api/family/" + link.split("/")[-2]).json()
     assert "Dolo" not in record["blob"] and "Kamla" not in record["blob"], "server can read shared data"
@@ -189,22 +262,38 @@ def family_flow(browser, page):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(channel="chrome")
-    for label, size in (("phone", (360, 780)), ("tablet", (820, 1100)), ("desktop", (1366, 850))):
+    for label, size in SIZES:
         context = browser.new_context(viewport={"width": size[0], "height": size[1]}, accept_downloads=True)
         page = context.new_page()
         watch(page, label)
         for name in PAGES:  # empty states
             page.goto(f"{BASE}/#/{name}")
             expect(page.locator("#view h1, #view h2").first).to_be_visible()
+            if name in ("today", "ask", "medicines"):
+                page.wait_for_timeout(1300)
+                page.screenshot(path=os.path.join(SHOTS, f"{label}-empty-{name}.png"))
         journey(page)
         family_flow(browser, page)
         for name in PAGES:  # with data
             page.goto(f"{BASE}/#/{name}")
             page.evaluate("document.getElementById('toasts').replaceChildren()")
-            page.wait_for_timeout(350)
+            page.wait_for_timeout(1300)  # let entrance animations finish
+            audit(page, f"{label} {name}")
             if overflow(page) > 1:
                 problems.append(f"{label} {name}: scrolls sideways by {overflow(page)}px")
             page.screenshot(path=os.path.join(SHOTS, f"{label}-{name}.png"), full_page=False)
+        page.click("[data-action=theme]")
+        assert page.evaluate("document.documentElement.dataset.theme") == "dark"
+        for name in PAGES:
+            page.goto(f"{BASE}/#/{name}")
+            page.evaluate("document.getElementById('toasts').replaceChildren()")
+            page.wait_for_timeout(1300)
+            audit(page, f"{label} dark {name}")
+            if overflow(page) > 1:
+                problems.append(f"{label} dark {name}: scrolls sideways")
+            page.screenshot(path=os.path.join(SHOTS, f"{label}-dark-{name}.png"), full_page=False)
+        page.click("[data-action=theme]")
+        interactions(page, label)
         if label == "phone":
             page.evaluate("navigator.serviceWorker.ready")
             page.reload()
