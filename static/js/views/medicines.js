@@ -9,15 +9,15 @@ let pending = null; // prescription lines waiting for the user to check
 
 function medCard(m) {
   const stock = daysOfStock(m);
-  const when = m.asNeeded ? 'Only when needed' : (m.weekly ? 'Weekly: ' : '') + m.times.map(nice12).join(', ');
-  return `<li class="item"><span class="grow"><strong>${esc(m.name)}</strong> ${esc(m.strength)}<br>
-      <span class="small">${esc(when)}${m.food ? ' · ' + esc(m.food) : ''}${m.doseText ? ' · ' + esc(m.doseText) : ''}</span>
+  const when = m.asNeeded ? ['Only when needed'] : [...(m.weekly ? ['Weekly'] : []), ...m.times.map(nice12)];
+  return `<li class="item"><span class="pill-tile">${icon('pill')}</span><span class="grow"><strong>${esc(m.name)}</strong> ${esc(m.strength)}<br>
+      <span class="small">${esc([m.food, m.doseText].filter(Boolean).join(' · '))}</span><br>${when.map(t => `<span class="time-chip">${esc(t)}</span>`).join('')}
       ${m.notes ? `<br><span class="small muted">${esc(m.notes)}</span>` : ''}
       ${stock !== null ? `<br><span class="badge ${stock <= 5 ? 'warn' : ''}">${esc(m.stock)} left · about ${stock} days</span>` : ''}</span>
-    ${m.asNeeded ? `<button class="btn btn-primary btn-small" data-action="med-sos" data-id="${m.id}">Took one now</button>` : ''}
+    <span class="med-actions">${m.asNeeded ? `<button class="btn btn-primary btn-small" data-action="med-sos" data-id="${m.id}">Took one now</button>` : ''}
     <button class="btn btn-small" data-action="med-info-for" data-name="${esc(m.name)}">About</button>
     <button class="btn btn-small" data-action="med-edit" data-id="${m.id}">Edit</button>
-    <button class="btn btn-small" data-action="med-stop" data-id="${m.id}">Finished</button></li>`;
+    <button class="btn btn-small" data-action="med-stop" data-id="${m.id}">Finished</button></span></li>`;
 }
 
 export function medForm(m = {}) {
@@ -97,17 +97,17 @@ export function medicines() {
       <div class="stack">
         <section class="card"><h2>${icon('camera')} Read a prescription</h2>
           <p class="muted small">Take a clear photo. Dadi lists the medicines and explains short forms like BD or TDS. You check every line before anything is added.</p>
-          <label class="field">Photo or PDF<input type="file" accept="image/*,application/pdf" data-change="rx-file"></label>
+          <label class="drop">${icon('camera')}<strong>Photo or PDF of your prescription</strong><span class="small muted">Tap to choose, or drop a file here</span><input type="file" accept="image/*,application/pdf" data-change="rx-file"></label>
           <div id="rx-status"></div>
         </section>
-        <section class="card"><h2>About a medicine</h2>
+        <section class="card"><h2>${icon('file')} About a medicine</h2>
           <form data-form="med-info" class="row"><input class="grow" name="name" required maxlength="100" placeholder="e.g. Dolo 650, Metformin" aria-label="Medicine name">
             <button class="btn btn-primary">Look up</button></form>
           <div id="med-info">${infoResult}</div>
         </section>
       </div>
     </div>
-    <section class="card"><h2>Last 7 days</h2>${historyHtml()}</section>
+    <section class="card"><h2>${icon('calendar')} Last 7 days</h2>${historyHtml()}</section>
     ${past.length ? `<details><summary>Past medicines (${past.length})</summary><ul class="list">${past.map(m => `<li class="item"><span class="grow"><strong>${esc(m.name)}</strong> ${esc(m.strength)}<br>
       <span class="muted small">${esc(m.start)} to ${esc(m.stoppedOn)}</span></span><button class="btn btn-small" data-action="med-delete" data-id="${m.id}">Delete</button></li>`).join('')}</ul></details>` : ''}
   </div>`;
