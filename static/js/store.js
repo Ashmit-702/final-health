@@ -7,7 +7,7 @@ const defaults = () => ({
   profile: { name: '', age: '', sex: '', bloodGroup: '', conditions: '', allergies: '', doctor: '', shareWithAI: false },
   contacts: [], meds: [], doses: {}, appts: [], tasks: [], taskDone: {}, daily: {}, vitals: [],
   reports: [], prescriptions: [], chat: [], family: null,
-  settings: { lang: 'auto', textSize: 'large', theme: 'light', notify: false, speak: false, waterGoal: 8, walkGoal: 30, aiConsent: false },
+  settings: { lang: 'auto', textSize: 'large', theme: 'light', notify: false, speak: false, helper: true, waterGoal: 8, walkGoal: 30, aiConsent: false },
 });
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
