@@ -1,6 +1,6 @@
 // Home dashboard: what needs doing today.
 import { state, update, uid } from '../store.js';
-import { actions, forms, view, esc, icon, empty, dialog, api, toast } from '../ui.js';
+import { actions, forms, view, $, esc, icon, ring, empty, dialog, api, toast } from '../ui.js';
 import { dayKey, dosesFor, adherence, daysOfStock, nice12, addDays } from '../logic.js';
 
 const TIPS = [
@@ -62,36 +62,49 @@ export function today() {
   const appts = state.appts.filter(a => a.date >= day && a.date <= dayKey(addDays(now, 30))).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 3);
   const low = state.meds.filter(m => !m.stoppedOn && daysOfStock(m) !== null && daysOfStock(m) <= 5);
   const hour = now.getHours();
-  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const time = hour < 5 || hour >= 21 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+  const greet = { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Good evening' }[time];
+  const namaste = { morning: 'Suprabhat', afternoon: 'Namaste', evening: 'Shubh sandhya', night: 'Shubh ratri' }[time];
   const tip = TIPS[Math.floor(now.getTime() / 86400000) % TIPS.length];
 
-  // What Dadi says is decided by today's real records.
+  // What Dadi says is decided by today's real records and the time of day.
   const waiting = doses.filter(d => d.status === 'due' || d.status === 'missed').length;
+  const allDone = doses.length > 0 && taken === doses.length;
   const says = waiting ? 'Beta, your medicine is waiting. Please check the list below.'
-    : doses.length && taken === doses.length ? 'Shabash, beta! All of today\u2019s medicines are marked.'
+    : allDone ? 'Shabash, beta! All of today\u2019s medicines are marked.'
+    : time === 'night' ? 'It is late, beta. Keep the phone away soon and rest well.'
     : (daily.water || 0) < 3 ? 'Beta, have a glass of water. Small sips through the day.'
+    : time === 'morning' ? 'Aao beta, did you have your breakfast?'
     : 'Aao beta, how are you feeling today?';
+  const mood = waiting ? 'care' : allDone ? 'happy' : '';
+  const next = doses.find(d => d.status === 'due' || d.status === 'missed') || doses.find(d => d.status === 'later');
+  const water = daily.water || 0, walk = daily.walk || 0;
 
   view().innerHTML = `
   <div class="stack">
-    <section class="card hero">
-      <h1>${greet}${state.profile.name ? ', ' + esc(state.profile.name) : ''}</h1>
-      <p>${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-      <div class="stats">
-        <div class="stat"><b>${taken}/${doses.length}</b>medicines taken</div>
-        <div class="stat"><b>${daily.water || 0}/${state.settings.waterGoal}</b>glasses of water</div>
-        <div class="stat"><b>${daily.walk || 0}</b>minutes walked</div>
-        <div class="stat"><b>${week.percent === null ? '–' : week.percent + '%'}</b>doses taken this week</div>
+    <section class="card hero" data-time="${time}">
+      <div class="hero-main">
+        <button class="dadi-btn halo" data-action="dadi-says" aria-label="Hear a word from Dadi"><span class="dadi-face big ${mood}"></span></button>
+        <div class="grow">
+          <p class="eyebrow">${namaste} · ${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1>${greet}${state.profile.name ? ', ' + esc(state.profile.name) : ''}</h1>
+          <p class="speech" id="dadi-speech" aria-live="polite">${says}</p>
+          <a class="ask-bar" href="#/ask"><span>Tell me what is troubling you…</span><b>${icon('mic')}</b></a>
+          <div class="hero-chips">${['I feel tired today', 'I cannot sleep well', 'What should I eat?'].map(q => `<button data-action="quick-ask" data-text="${q}">${q}</button>`).join('')}</div>
+        </div>
       </div>
     </section>
-    <section class="card dadi-card">
-      <span class="halo"><span class="dadi-face big" aria-hidden="true"></span></span>
-      <div class="grow">
-        <h2>Talk to Dadi</h2>
-        <p>${says}</p>
-        <a class="ask-bar" href="#/ask"><span>Tell me what is troubling you\u2026</span><b>${icon('mic')}</b></a>
-      </div>
+    <section class="stats" aria-label="Today at a glance">
+      <a class="stat" href="#/medicines">${ring(doses.length ? taken / doses.length : 0, 'green', 'pill')}<span><b>${taken}/${doses.length}</b>medicines taken</span></a>
+      <a class="stat" href="#/wellness">${ring(water / state.settings.waterGoal, 'teal', 'drop')}<span><b>${water}/${state.settings.waterGoal}</b>glasses of water</span></a>
+      <a class="stat" href="#/wellness">${ring(walk / state.settings.walkGoal, 'sage', 'walk')}<span><b>${walk}</b>minutes walked</span></a>
+      <a class="stat" href="#/medicines">${ring((week.percent || 0) / 100, 'dadi', 'check')}<span><b>${week.percent === null ? '–' : week.percent + '%'}</b>doses taken this week</span></a>
     </section>
+    ${next ? `<section class="card next-dose"><span class="pill-tile">${icon('pill')}</span>
+      <div class="grow"><p class="kicker">${next.status === 'later' ? 'Next medicine' : 'Waiting for you'}</p>
+        <h2>${esc(next.med.name)} ${esc(next.med.strength)}</h2>
+        <span class="muted">${nice12(next.time)}${next.med.food ? ' · ' + esc(next.med.food) : ''}</span></div>
+      <button class="btn btn-primary" data-action="dose" data-day="${day}" data-key="${esc(next.key)}" data-status="taken">${icon('check')} I took it</button></section>` : ''}
     ${!state.profile.name && !state.meds.length ? `<div class="note"><strong>Welcome!</strong> Start by adding your medicines, then your emergency contacts.
       <div class="row"><a class="btn btn-primary" href="#/medicines">Add medicines</a><a class="btn" href="#/settings">Add my details</a></div></div>` : ''}
     <div id="today-warnings"></div>
@@ -124,7 +137,7 @@ export function today() {
             <span class="muted small">${esc(a.date)} ${nice12(a.time)} ${esc(a.place)}</span></span></li>`).join('')}</ul>` : '<p class="muted">No appointments in the next 30 days.</p>'}
           <a class="btn btn-small" href="#/appointments">Manage appointments</a>
         </section>
-        <section class="card"><h2>${icon('heart')} Today's tip</h2><p>${esc(tip[0])}</p>
+        <section class="card tip"><h2>${icon('leaf')} Today's tip</h2><p>${esc(tip[0])}</p>
           <p class="small muted">Source: <a href="${tip[2]}" target="_blank" rel="noopener">${esc(tip[1])}</a></p></section>
       </div>
     </div>
@@ -146,6 +159,21 @@ forms.task = f => update(s => { s.tasks.push({ id: uid(), text: f.text.value.tri
 actions.water = el => {
   update(s => { const d = dayKey(); s.daily[d] ||= {}; s.daily[d].water = Math.max(0, (s.daily[d].water || 0) + Number(el.dataset.n)); });
   if (Number(el.dataset.n) > 0) toast('Water noted.', 2000);
+};
+
+const WARM_LINES = [
+  'I am right here, beta. Ask me anything.', 'Did you eat on time today?', 'Take one slow, deep breath with me.',
+  'Call someone you love today. It is good for the heart.', 'A little walk in the fresh air will do you good.',
+  'Do not worry alone, beta. Talking helps.',
+];
+let line = 0;
+actions['dadi-says'] = () => {
+  const el = $('#dadi-speech');
+  el.textContent = WARM_LINES[line++ % WARM_LINES.length];
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  document.querySelector('.dadi-btn .dadi-face').className = 'dadi-face big happy';
 };
 
 export function sos() {
