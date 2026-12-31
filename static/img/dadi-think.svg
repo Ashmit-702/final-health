@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Dadi">
+  <style>.e{transform-origin:60px 61px;animation:blink 5s infinite}@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.15)}}@media (prefers-reduced-motion:reduce){.e{animation:none}}</style><defs><clipPath id="c"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="120" height="120" fill="#f8e6d3"/>
+    <!-- sari pallu over the head -->
+    <path d="M17 120C15 62 23 18 60 16s46 44 43 104Z" fill="#b8623f"/>
+    <path d="M24 120C22 66 30 25 60 23s39 41 36 97" fill="none" stroke="#e8b45a" stroke-width="3"/>
+    <!-- silver hair and bun -->
+    <circle cx="60" cy="28" r="11" fill="#cfd0d4"/>
+    <ellipse cx="60" cy="58" rx="30" ry="31" fill="#d9dade"/>
+    <!-- face -->
+    <path d="M34 60c0-13 12-19 26-27 14 8 26 14 26 27 0 19-12 32-26 32S34 79 34 60Z" fill="#dca27a"/>
+    <circle cx="33" cy="66" r="3" fill="#e8b45a"/><circle cx="87" cy="66" r="3" fill="#e8b45a"/>
+    <circle cx="60" cy="47" r="2.800" fill="#a8322d"/>
+    <!-- smiling eyes and round glasses -->
+    <g class="e"><g fill="#3b2a22"><circle cx="48" cy="58.5" r="2.6"/><circle cx="72" cy="58.5" r="2.6"/></g></g>
+    <g fill="none" stroke="#6b5a50" stroke-width="1.800"><circle cx="48" cy="61" r="9.500"/><circle cx="72" cy="61" r="9.500"/><path d="M57.500 60q2.500-2 5 0"/></g>
+    <circle cx="42" cy="74" r="4.500" fill="#e58b74" opacity=".55"/><circle cx="78" cy="74" r="4.500" fill="#e58b74" opacity=".55"/>
+    <path d="M53 79q7 3 14-1" fill="none" stroke="#8d3f33" stroke-width="2.8" stroke-linecap="round"/>
+    <!-- shawl -->
+    <path d="M20 120c4-20 20-27 40-24 20-3 36 4 40 24Z" fill="#4f7d6a"/>
+    <path d="M46 97l14 23 14-23" fill="none" stroke="#e8b45a" stroke-width="2.500"/>
+  </g>
+</svg>
