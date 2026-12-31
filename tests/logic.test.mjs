@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dosesFor, adherence, daysOfStock, vitalStatus, bmi, buildCalendar, familySnapshot, dayKey, addDays } from '../static/js/logic.js';
+import { dosesFor, adherence, daysOfStock, vitalStatus, bmi, buildCalendar, familySnapshot, dayKey, addDays, gardenSteps } from '../static/js/logic.js';
 
 const now = new Date(2026, 11, 31, 15, 0);
 const med = extra => ({ id: 'm1', name: 'Glycomet', strength: '500 mg', times: ['08:00', '20:00'], start: '2026-12-01', createdAt: new Date(2026, 11, 1).getTime(), stock: 10, perDose: 1, ...extra });
@@ -58,4 +58,13 @@ test('family snapshot shares medical details only with permission', () => {
   assert.equal(without.contacts.length, 0);
   assert.equal(familySnapshot(state(), { medical: true }, now).medical.conditions, 'Diabetes');
   assert.ok(without.doses.some(d => d.id.startsWith(dayKey(addDays(now, 7)))));
+});
+
+test('the tulsi plant grows only from what was really recorded', () => {
+  const settings = { waterGoal: 8, walkGoal: 30 }, day = '2026-12-31';
+  const done = extra => gardenSteps(state({ settings, daily: {}, ...extra }), now).filter(s => s.done).map(s => s.label);
+  assert.deepEqual(done(), []);
+  assert.equal(gardenSteps(state({ settings, daily: {}, meds: [] }), now).length, 4); // no medicines, no medicine step
+  assert.deepEqual(done({ doses: { [day]: { 'm1@08:00': { status: 'skipped' } } } }), ['Medicines marked']);
+  assert.deepEqual(done({ daily: { [day]: { water: 7, walk: 30, mood: 'low', habits: { social: false } } } }), ['Walking', 'Told Dadi your mood']);
 });
