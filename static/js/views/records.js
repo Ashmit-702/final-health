@@ -10,7 +10,7 @@ const VITALS = { bp: ['Blood pressure', 'mmHg'], sugar: ['Blood sugar', 'mg/dL']
 const vitalText = v => v.type === 'bp' ? `${v.v1}/${v.v2}` : `${v.v1}`;
 
 const rangeText = v => v.low != null && v.high != null ? `${v.low} to ${v.high}` : v.high != null ? `below ${v.high}` : v.low != null ? `above ${v.low}` : 'not available';
-const statusBadge = s => ({ high: '<span class="badge bad">High</span>', low: '<span class="badge bad">Low</span>', normal: '<span class="badge good">In range</span>' }[s] || '<span class="badge">Not judged</span>');
+const statusBadge = s => ({ high: '<span class="badge warn">High ▲</span>', low: '<span class="badge warn">Low ▼</span>', normal: '<span class="badge good">In range</span>' }[s] || '<span class="badge">Not judged</span>');
 
 // Previous result for the same test with the same unit.
 function previous(report, value) {
@@ -22,19 +22,30 @@ function previous(report, value) {
   return null;
 }
 
+// Picture of where a value sits against its range. The status text carries the meaning.
+function rangeBar(v) {
+  if (v.low == null && v.high == null) return '';
+  const low = v.low ?? 0, high = v.high ?? v.low * 2;
+  const span = (high - low) || Math.abs(high) || 1;
+  const min = v.low == null ? 0 : low - span / 2, max = v.high == null ? high : high + span / 2;
+  const at = n => Math.round(Math.min(100, Math.max(0, ((n - min) / (max - min || 1)) * 100)));
+  const from = v.low == null ? 0 : at(low), to = v.high == null ? 100 : at(high);
+  return `<span class="range" aria-hidden="true"><i style="left:${from}%;width:${to - from}%"></i><b style="left:${at(v.value)}%"></b></span>`;
+}
+
 function reportHtml(r) {
   const flagged = r.values.filter(v => v.status === 'high' || v.status === 'low').length;
   const rows = r.values.map(v => {
     const p = previous(r, v);
     const diff = p ? Math.round((v.value - p.value) * 100) / 100 : 0;
     return `<tr><th>${esc(v.name)}<br><span class="small muted">${esc(v.about)}</span></th>
-      <td><strong>${esc(v.value)}</strong> ${esc(v.unit)}<br>${statusBadge(v.status)}</td>
-      <td>${esc(rangeText(v))}<br><span class="small muted">${v.basis === 'report' ? 'from your report' : v.basis === 'general' ? 'general adult range' : ''}</span></td>
-      <td class="small">${p ? `${diff > 0 ? '▲ up ' + diff : diff < 0 ? '▼ down ' + -diff : 'no change'}<br><span class="muted">was ${esc(p.value)} on ${esc(p.date)}</span>` : '<span class="muted">first record</span>'}</td></tr>`;
+      <td><strong>${esc(v.value)}</strong> ${esc(v.unit)}<br>${statusBadge(v.status)}${rangeBar(v)}</td>
+      <td data-label="Normal range">${esc(rangeText(v))}<br><span class="small muted">${v.basis === 'report' ? 'from your report' : v.basis === 'general' ? 'general adult range' : ''}</span></td>
+      <td data-label="Change" class="small">${p ? `${diff > 0 ? '▲ up ' + diff : diff < 0 ? '▼ down ' + -diff : 'no change'}<br><span class="muted">was ${esc(p.value)} on ${esc(p.date)}</span>` : '<span class="muted">first record</span>'}</td></tr>`;
   }).join('');
   return `<details ${openReport === r.id ? 'open' : ''}><summary>${esc(r.date)} · ${esc(r.title)} ${flagged ? `<span class="badge warn">${flagged} outside range</span>` : '<span class="badge good">all in range or not judged</span>'}</summary>
     ${r.method === 'basic' ? '<p class="note warn">Read without AI: only simple lines were picked up. Compare with your report.</p>' : ''}
-    <div class="table-wrap"><table><tr><th>Test</th><th>Your value</th><th>Normal range</th><th>Change</th></tr>${rows}</table></div>
+    <div class="table-wrap"><table class="report-table"><tr><th>Test</th><th>Your value</th><th>Normal range</th><th>Change</th></tr>${rows}</table></div>
     ${r.summary ? `<h3>In plain words</h3>${markdown(r.summary)}` : ''}
     <p class="small muted">Ranges differ between labs, ages and conditions. Only your doctor can say what these mean for you.</p>
     <div class="row">${r.fileId ? `<button class="btn btn-small" data-action="file-view" data-id="${r.fileId}">View original</button>` : ''}
@@ -48,7 +59,7 @@ export function records() {
   <div class="stack">
     <div class="grid">
       <section class="card"><h2>${icon('file')} Understand a lab report</h2>
-        <label class="field">Photo or PDF of the report<input type="file" accept="image/*,application/pdf" data-change="report-file"></label>
+        <label class="drop">${icon('camera')}<strong>Photo or PDF of the report</strong><span class="small muted">Tap to choose, or drop a file here</span><input type="file" accept="image/*,application/pdf" data-change="report-file"></label>
         <div id="report-status"></div>
         <form data-form="report">
           <label class="field">Report text <small>check it against your paper, or type values one per line</small>
@@ -73,7 +84,7 @@ export function records() {
           <button class="btn btn-small" data-action="vital-delete" data-id="${v.id}">Delete</button></li>`; }).join('')}</ul>
       </section>
     </div>
-    <section class="card"><h2>My reports and prescriptions</h2>
+    <section class="card"><h2>${icon('file')} My reports and prescriptions</h2>
       <label class="field">Search<input type="search" id="record-search" placeholder="e.g. haemoglobin, thyroid, Dolo"></label>
       <div class="stack" id="record-list">
         ${reports.map(r => `<div data-search="${esc((r.title + ' ' + r.date + ' ' + r.values.map(v => v.name + ' ' + v.printed_name).join(' ')).toLowerCase())}">${reportHtml(r)}</div>`).join('')}
