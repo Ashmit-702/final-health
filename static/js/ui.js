@@ -30,8 +30,12 @@ export function dialog(title, html) {
 }
 export const closeDialog = () => { const d = $('#dialog'); if (d.open) d.close(); };
 
-export const loading = text => `<div class="loading" role="status"><span class="spinner"></span>${esc(text)}</div>`;
-export const empty = (ico, text, extra = '') => `<div class="empty">${icon(ico)}<p>${esc(text)}</p>${extra}</div>`;
+export const loading = text => `<div class="loading" role="status"><span class="spinner"></span>${esc(text)}</div><div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>`;
+export const empty = (ico, text, extra = '') => `<div class="empty"><span class="dadi-face" aria-hidden="true"></span><p>${esc(text)}</p>${extra}</div>`;
+export const ring = (fraction, tone, ico) => {
+  const pct = Math.round(Math.min(1, Math.max(0, fraction || 0)) * 100);
+  return `<span class="ring" style="--tone:var(--${tone})" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="${pct ? '' : 'zero'}" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${pct} 100"/></svg>${icon(ico)}</span>`;
+};
 export const errorBox = message => `<div class="note bad" role="alert">${esc(message)}</div>`;
 
 export async function api(path, body, method = 'POST') {
