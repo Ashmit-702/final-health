@@ -122,7 +122,7 @@ export async function fileToDataUrl(file) {
   return read(file);
 }
 
-export const VOICE_LANG = { en: 'en-IN', hi: 'hi-IN', hinglish: 'hi-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', mr: 'mr-IN', gu: 'gu-IN', kn: 'kn-IN', ml: 'ml-IN', pa: 'pa-IN' };
+export const VOICE_LANG = { en: 'en-IN', hi: 'hi-IN', hinglish: 'hi-IN', bho: 'hi-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', mr: 'mr-IN', gu: 'gu-IN', kn: 'kn-IN', ml: 'ml-IN', pa: 'pa-IN' };
 
 export function speak(text) {
   if (!('speechSynthesis' in window)) return toast('This phone cannot read aloud.');
