@@ -1,6 +1,6 @@
 // Water, sleep, walking, food guidance and BMI.
 import { state, update } from '../store.js';
-import { actions, forms, view, $, esc, icon, toast } from '../ui.js';
+import { actions, forms, view, $, esc, icon, ring, toast } from '../ui.js';
 import { dayKey, addDays, bmi } from '../logic.js';
 
 const HABITS = [['fruitveg', 'Ate fruit or vegetables twice or more'], ['balance', 'Did balance or stretching exercises'], ['social', 'Talked with family or a friend'], ['notobacco', 'No tobacco or alcohol today']];
@@ -25,10 +25,13 @@ export function wellness() {
       <div class="row between"><button class="btn" data-action="water" data-n="-1" aria-label="Remove a glass">−</button>
         <span class="counter">${water} <span class="small muted">of ${goal} glasses</span></span>
         <button class="btn btn-primary" data-action="water" data-n="1" aria-label="Add a glass">+</button></div>
-      <div class="progress"><i style="width:${Math.min(100, (water / goal) * 100)}%"></i></div>
+      <div class="glasses" role="group" aria-label="Tap a glass to set how many you drank">${Array.from({ length: goal }, (_, i) =>
+        `<button class="glass ${i < water ? 'full' : ''}" data-action="water" data-n="${i + 1 - water}" aria-label="Set to ${i + 1} glasses" aria-pressed="${i < water}"></button>`).join('')}</div>
       <p class="small note warn">If a doctor has limited your fluids (heart or kidney disease), follow their limit, not this one.</p>
     </section>
-    <section class="card"><h2>Sleep and walking</h2>
+    <section class="card"><h2>${icon('bed')} Sleep and walking</h2>
+      <div class="row" style="margin-bottom:14px">${ring((d.sleep || 0) / 8, 'blue', 'bed')}<span class="grow"><strong>${d.sleep ?? '–'} hours</strong><br><span class="small muted">sleep</span></span>
+        ${ring((d.walk || 0) / state.settings.walkGoal, 'teal', 'walk')}<span class="grow"><strong>${d.walk || 0} min</strong><br><span class="small muted">walked</span></span></div>
       <form data-form="daily">
         <div class="cols"><label class="field">Hours slept last night<input type="number" name="sleep" min="0" max="24" step="0.5" value="${esc(d.sleep ?? '')}"></label>
         <label class="field">Minutes walked today<input type="number" name="walk" min="0" max="1000" value="${esc(d.walk ?? '')}"></label></div>
@@ -39,19 +42,19 @@ export function wellness() {
     <section class="card"><h2>${icon('check')} Healthy habits</h2>
       ${HABITS.map(([k, label]) => `<label class="check"><input type="checkbox" data-action="habit" data-key="${k}" ${habits[k] ? 'checked' : ''}> ${label}</label>`).join('')}
     </section>
-    <section class="card"><h2>A balanced Indian plate</h2>
+    <section class="card"><h2>${icon('food')} A balanced Indian plate</h2>
       <ul><li>Half: vegetables and some fruit.</li><li>A quarter: roti, rice or millets; prefer whole grains.</li>
       <li>A quarter: dal, beans, curd, paneer, egg or fish.</li><li>Less salt, sugar, fried food and packaged snacks.</li></ul>
       <p class="small note warn">With diabetes, kidney disease or swallowing trouble, ask a doctor or dietitian before changing your diet.</p>
       <p class="small muted">Based on the <a href="https://www.nin.res.in/" target="_blank" rel="noopener">ICMR-NIN Dietary Guidelines for Indians</a>.</p>
     </section>
-    <section class="card"><h2>Body weight check (BMI)</h2>
+    <section class="card"><h2>${icon('heart')} Body weight check (BMI)</h2>
       <form data-form="bmi"><div class="cols"><label class="field">Height (cm)<input type="number" name="height" min="90" max="250" required></label>
         <label class="field">Weight (kg)<input type="number" name="weight" min="20" max="300" step="0.1" required></label></div>
         <button class="btn btn-block">Check</button></form>
       <div id="bmi-out"></div>
     </section>
-    <section class="card"><h2>This week</h2>${weekTable()}</section>
+    <section class="card"><h2>${icon('calendar')} This week</h2>${weekTable()}</section>
   </div>`;
 }
 
