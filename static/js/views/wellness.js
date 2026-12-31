@@ -2,6 +2,7 @@
 import { state, update } from '../store.js';
 import { actions, forms, view, $, esc, icon, ring, toast } from '../ui.js';
 import { dayKey, addDays, bmi } from '../logic.js';
+import { MOODS, calmCard } from './corner.js';
 
 const HABITS = [['fruitveg', 'Ate fruit or vegetables twice or more'], ['balance', 'Did balance or stretching exercises'], ['social', 'Talked with family or a friend'], ['notobacco', 'No tobacco or alcohol today']];
 
@@ -11,9 +12,9 @@ function weekTable() {
   const rows = [];
   for (let i = 0; i < 7; i++) {
     const date = addDays(new Date(), -i), d = state.daily[dayKey(date)] || {};
-    rows.push(`<tr><th>${date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' })}</th><td>${d.water || '–'}</td><td>${d.sleep ?? '–'}</td><td>${d.walk || '–'}</td></tr>`);
+    rows.push(`<tr><th>${date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' })}</th><td>${d.water || '–'}</td><td>${d.sleep ?? '–'}</td><td>${d.walk || '–'}</td><td>${MOODS.find(m => m[0] === d.mood)?.[1] || '–'}</td></tr>`);
   }
-  return `<div class="table-wrap"><table><tr><th>Day</th><th>Water (glasses)</th><th>Sleep (hours)</th><th>Walk (min)</th></tr>${rows.join('')}</table></div>`;
+  return `<div class="table-wrap"><table><tr><th>Day</th><th>Water (glasses)</th><th>Sleep (hours)</th><th>Walk (min)</th><th>Mood</th></tr>${rows.join('')}</table></div>`;
 }
 
 export function wellness() {
@@ -39,6 +40,7 @@ export function wellness() {
       </form>
       <p class="small muted">Walking goal: ${state.settings.walkGoal} minutes. Adults over 65 usually need 7 to 8 hours of sleep.</p>
     </section>
+    ${calmCard()}
     <section class="card"><h2>${icon('check')} Healthy habits</h2>
       ${HABITS.map(([k, label]) => `<label class="check"><input type="checkbox" data-action="habit" data-key="${k}" ${habits[k] ? 'checked' : ''}> ${label}</label>`).join('')}
     </section>
