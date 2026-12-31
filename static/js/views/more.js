@@ -3,11 +3,14 @@ import { state, update, uid, save, wipe, importData } from '../store.js';
 import { actions, forms, view, esc, icon, empty, toast, download } from '../ui.js';
 import { dayKey, nice12, adherence, buildCalendar } from '../logic.js';
 import { stopSharing } from './care.js';
+import { decorate } from '../guide.js';
+
+const redecorate = () => decorate('settings', view());
 
 export function more() {
   const tiles = [['wellness', 'heart', 'Wellness'], ['appointments', 'calendar', 'Appointments'], ['family', 'users', 'Family care'],
-    ['summary', 'print', 'Doctor summary'], ['firstaid', 'aid', 'First aid'], ['settings', 'settings', 'Settings and privacy']];
-  const hints = { wellness: 'Water, sleep, food', appointments: 'Doctor visits', family: 'Contacts and sharing', summary: 'One page for the doctor', firstaid: 'Works offline', settings: 'Text size, privacy' };
+    ['summary', 'print', 'Doctor summary'], ['firstaid', 'aid', 'First aid'], ['help', 'phone', 'Free help'], ['settings', 'settings', 'Settings and privacy']];
+  const hints = { wellness: 'Water, sleep, food', appointments: 'Doctor visits', family: 'Contacts and sharing', summary: 'One page for the doctor', firstaid: 'Works offline', help: 'Government services', settings: 'Text size, privacy' };
   view().innerHTML = `<div class="page-head"><div><h1>More</h1><p>Everything else, beta.</p></div></div>
     <div class="tiles big">${tiles.map(([h, i, t]) => `<a class="tile" href="#/${h}">${icon(i)}<span>${t}<br><small>${hints[h]}</small></span></a>`).join('')}</div>`;
 }
@@ -79,6 +82,7 @@ export function settings() {
       <div class="cols">${input('waterGoal', 'Water goal (glasses)', s.waterGoal, 'type="number" min="1" max="20"')}${input('walkGoal', 'Walking goal (minutes)', s.walkGoal, 'type="number" min="5" max="180"')}</div>
       <label class="check"><input type="checkbox" name="notify" ${s.notify ? 'checked' : ''}> Show a notification when medicine is due (while the app is open)</label>
       <label class="check"><input type="checkbox" name="speak" ${s.speak ? 'checked' : ''}> Read Dadi's answers aloud automatically</label>
+      <label class="check"><input type="checkbox" name="helper" ${s.helper ? 'checked' : ''}> Show Gudiya's help on every page</label>
       <button class="btn btn-primary btn-block">Save</button></form></section>
     <section class="card"><h2>${icon('file')} My data and privacy</h2>
       <ul class="small"><li>Records stay in this browser. There is no account.</li>
@@ -118,9 +122,11 @@ forms.prefs = async f => {
     notify = window.Notification ? (await Notification.requestPermission()) === 'granted' : false;
     if (!notify) toast('Notifications are blocked. Use calendar alarms from the Medicines page instead.');
   }
-  Object.assign(state.settings, { textSize: f.textSize.value, theme: f.theme.value, notify, speak: f.speak.checked, waterGoal: Number(f.waterGoal.value) || 8, walkGoal: Number(f.walkGoal.value) || 30 });
+  Object.assign(state.settings, { textSize: f.textSize.value, theme: f.theme.value, notify, speak: f.speak.checked, helper: f.helper.checked, waterGoal: Number(f.waterGoal.value) || 8, walkGoal: Number(f.walkGoal.value) || 30 });
   applySettings();
   save();
+  settings();
+  redecorate();
   toast('Saved.');
 };
 actions.export = () => {
