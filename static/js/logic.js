@@ -149,3 +149,18 @@ export function familySnapshot(state, share, now = new Date()) {
     appts: share.appts ? state.appts.filter(a => a.date >= dayKey(now)).map(a => ({ title: a.title, date: a.date, time: a.time, place: a.place })) : [],
   };
 }
+
+// What makes the tulsi plant grow today. Skipped doses are not held against
+// anyone: a doctor may have told them to skip.
+export function gardenSteps(state, now = new Date()) {
+  const day = dayKey(now), d = state.daily[day] || {}, doses = dosesFor(state, day, now);
+  const waiting = doses.some(x => x.status === 'due' || x.status === 'missed');
+  const marked = doses.some(x => x.status === 'taken' || x.status === 'skipped');
+  return [
+    ...(doses.length ? [{ label: 'Medicines marked', icon: 'pill', done: marked && !waiting }] : []),
+    { label: 'Water', icon: 'drop', done: (d.water || 0) >= state.settings.waterGoal },
+    { label: 'Walking', icon: 'walk', done: (d.walk || 0) >= state.settings.walkGoal },
+    { label: 'A healthy habit', icon: 'check', done: Object.values(d.habits || {}).some(Boolean) },
+    { label: 'Told Dadi your mood', icon: 'smile', done: Boolean(d.mood) },
+  ];
+}
