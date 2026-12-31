@@ -1,9 +1,9 @@
 """Browser test of the real app with a fake AI model.
 
     pip install -r requirements-dev.txt
-    python tests/e2e.py [screenshot-folder] [phone|tablet|desktop]     # uses installed Google Chrome
+    python tests/e2e.py [screenshot-folder] [phone|tablet|desktop] [main|tours]     # uses installed Google Chrome
 
-Name a size to run it alone; separate sizes can run at the same time.
+Name a size, and a part, to run it alone; separate runs can go at the same time.
 """
 import json
 import os
@@ -22,6 +22,8 @@ from dadi.family import FamilyStore  # noqa: E402
 
 SHOTS = sys.argv[1] if len(sys.argv) > 1 else tempfile.mkdtemp()
 ONLY = sys.argv[2] if len(sys.argv) > 2 else ""
+PART = sys.argv[3] if len(sys.argv) > 3 else ""
+assert PART in ("", "main", "tours"), "unknown part: " + PART
 SIZES = [s for s in (("phone", (360, 780)), ("tablet", (820, 1100)), ("desktop", (1366, 850))) if ONLY in ("", s[0])]
 assert SIZES, "unknown size: " + ONLY
 
@@ -48,7 +50,7 @@ server = make_server("127.0.0.1", 0, application, threaded=True)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = "http://127.0.0.1:%d" % server.server_port
 
-PAGES = ["today", "medicines", "ask", "records", "wellness", "appointments", "family", "summary", "firstaid", "settings", "more"]
+PAGES = ["today", "medicines", "ask", "records", "wellness", "appointments", "family", "summary", "firstaid", "help", "settings", "more"]
 problems = []
 
 
@@ -64,8 +66,11 @@ def overflow(page):
 
 AUDIT = """() => {
   const out = [];
-  const rgb = c => { const m = c.match(/[\\d.]+/g); if (!m) return null; const s = c.startsWith('color(') ? 255 : 1;
-    return [m[0] * s, m[1] * s, m[2] * s, m[3] === undefined ? 1 : +m[3]]; };
+  // Paint the colour and read it back: works for every CSS colour format.
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const known = {};
+  const rgb = c => known[c] ||= (() => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = c; pen.fillRect(0, 0, 1, 1);
+    const d = pen.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; })();
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
     return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
   // Solid background behind an element; gradients are judged by eye from the screenshots.
@@ -92,6 +97,16 @@ AUDIT = """() => {
 }"""
 
 
+def settle(page):
+    """Wait until pictures are loaded and entrance animations are over."""
+    page.mouse.move(0, 0)  # no hover effects in measurements
+    page.wait_for_timeout(120)
+    page.evaluate("""() => Promise.all([
+      ...[...document.images].map(i => i.decode().catch(() => { throw new Error('broken picture: ' + i.src); })),
+      ...document.getAnimations().filter(a => a.effect.getComputedTiming().endTime !== Infinity).map(a => a.finished.catch(() => {})),
+    ])""")
+
+
 def audit(page, where):
     problems.extend(f"{where}: {issue}" for issue in page.evaluate(AUDIT))
 
@@ -102,7 +117,7 @@ def interactions(page, label):
         page.goto(BASE + "/#/medicines")
         for action, file in (("sos", "sos"), ("med-add", "addmed")):
             page.click(f"[data-action={action}]")
-            page.wait_for_timeout(500)
+            settle(page)
             audit(page, f"{label} {theme} dialog {file}")
             page.screenshot(path=os.path.join(SHOTS, f"{label}-{theme}-{file}.png"))
             page.click("[data-action=close-dialog]")
@@ -119,8 +134,57 @@ def interactions(page, label):
     expect(page.locator(".glass.full")).to_have_count(4)
     page.emulate_media(reduced_motion="reduce")
     page.goto(BASE + "/#/today")
-    assert page.evaluate("getComputedStyle(document.querySelector('.dadi-face.big')).animationName") == "none", label
+    assert page.evaluate("getComputedStyle(document.querySelector('.stalk')).animationName") == "none", label
     page.emulate_media(reduced_motion="no-preference")
+
+    # Mood, plant, question and breathing.
+    grown = page.locator(".ticks .done").count()
+    page.click("[data-mood=low]")
+    expect(page.locator(".mood")).to_contain_text("14416")
+    expect(page.locator(".ticks .done")).to_have_count(grown + 1)
+    page.click("[data-action=quiz] >> nth=0")
+    expect(page.locator(".quiz")).to_contain_text("Source:")
+    page.locator(".mood").scroll_into_view_if_needed()
+    settle(page)
+    audit(page, f"{label} mood")
+    page.screenshot(path=os.path.join(SHOTS, f"{label}-corner.png"), full_page=True)
+    page.click("[data-action=breathe]")
+    page.click("[data-min='1']")
+    expect(page.locator(".breath-word")).to_contain_text("Breathe in")
+    expect(page.locator(".breath-word")).to_contain_text("Breathe out", timeout=9000)
+    page.screenshot(path=os.path.join(SHOTS, f"{label}-breath.png"))
+    page.click("[data-action=close-dialog]")
+
+
+def tours(page, label):
+    """Every tour step must point at something visible, uncovered by its own explanation."""
+    for name in PAGES:
+        page.goto(f"{BASE}/#/{name}")
+        settle(page)
+        if not page.locator("[data-action=tour]").count():
+            continue
+        page.click("[data-action=tour]")
+        page.click("[data-action=tour-lang]")
+        assert any("\u0900" <= c <= "\u097f" for c in page.locator(".tour-text").inner_text()), name
+        page.click("[data-action=tour-lang]")
+        n = 0
+        while page.locator(".tour").count():
+            n += 1
+            settle(page)
+            spot, box = page.locator(".tour-spot").bounding_box(), page.locator(".tour-box").bounding_box()
+            top, bottom = max(spot["y"], box["y"]), min(spot["y"] + spot["height"], box["y"] + box["height"])
+            if spot["height"] < 20 or (bottom - top) > spot["height"] * 0.35:
+                problems.append(f"{label} tour {name} step {n}: target hidden (spot {spot}, box {box})")
+            if box["y"] < 0 or box["y"] + box["height"] > page.viewport_size["height"]:
+                problems.append(f"{label} tour {name} step {n}: explanation off screen")
+            if n == 2 or name == "medicines":
+                page.screenshot(path=os.path.join(SHOTS, f"{label}-tour-{name}-{n}.png"))
+            page.click("[data-action=tour-next]")
+        assert not page.locator(".layout").evaluate("e => e.inert"), "page left locked after the tour"
+    page.goto(BASE + "/#/today")
+    page.click("[data-action=tour]")
+    page.keyboard.press("Escape")
+    expect(page.locator(".tour")).to_have_count(0)
 
 
 def journey(page):
@@ -154,7 +218,7 @@ def journey(page):
     page.fill("[data-form=task] [name=text]", "Check BP")
     page.click("[data-form=task] button")
     expect(page.locator("#view")).to_contain_text("Check BP")
-    page.locator(".tile[data-action=water]").click()
+    page.locator("[data-action=water]").first.click()
     expect(page.locator(".stats")).to_contain_text("1/8")
 
     page.goto(BASE + "/#/records")
@@ -185,7 +249,7 @@ def journey(page):
     page.click("[data-form=report] button")
     expect(page.locator("#record-list")).to_contain_text("2 outside range")
     page.locator("#record-list details").first.evaluate("d => { d.open = true; d.scrollIntoView({behavior: 'instant', block: 'center'}); }")
-    page.wait_for_timeout(1300)
+    settle(page)
     audit(page, "open report")
     page.screenshot(path=os.path.join(SHOTS, f"report-{page.viewport_size['width']}.png"))
     page.fill("#record-search", "zzz")
@@ -244,7 +308,7 @@ def family_flow(browser, page):
     expect(other.locator("#care")).to_contain_text("Kamla")
     expect(other.locator("#care")).to_contain_text("Dolo 650")
     assert "98765" not in other.inner_text("#care"), "medical details shared without consent"
-    other.wait_for_timeout(1000)
+    settle(other)
     audit(other, "family view")
     other.screenshot(path=os.path.join(SHOTS, f"family-view-{page.viewport_size['width']}.png"))
 
@@ -266,18 +330,24 @@ with sync_playwright() as p:
         context = browser.new_context(viewport={"width": size[0], "height": size[1]}, accept_downloads=True)
         page = context.new_page()
         watch(page, label)
+        if PART != "main":
+            tours(page, label)
+        if PART == "tours":
+            context.close()
+            print(label, "tours ok")
+            continue
         for name in PAGES:  # empty states
             page.goto(f"{BASE}/#/{name}")
             expect(page.locator("#view h1, #view h2").first).to_be_visible()
             if name in ("today", "ask", "medicines"):
-                page.wait_for_timeout(1300)
+                settle(page)
                 page.screenshot(path=os.path.join(SHOTS, f"{label}-empty-{name}.png"))
         journey(page)
         family_flow(browser, page)
         for name in PAGES:  # with data
             page.goto(f"{BASE}/#/{name}")
             page.evaluate("document.getElementById('toasts').replaceChildren()")
-            page.wait_for_timeout(1300)  # let entrance animations finish
+            settle(page)
             audit(page, f"{label} {name}")
             if overflow(page) > 1:
                 problems.append(f"{label} {name}: scrolls sideways by {overflow(page)}px")
@@ -287,7 +357,7 @@ with sync_playwright() as p:
         for name in PAGES:
             page.goto(f"{BASE}/#/{name}")
             page.evaluate("document.getElementById('toasts').replaceChildren()")
-            page.wait_for_timeout(1300)
+            settle(page)
             audit(page, f"{label} dark {name}")
             if overflow(page) > 1:
                 problems.append(f"{label} dark {name}: scrolls sideways")
