@@ -1,14 +1,19 @@
 :root{
-  --bg:#f4f9f9;--surface:#fff;--soft:#eef6f6;--text:#12313a;--muted:#4d6a72;--border:#d5e5e6;
-  --primary:#0f766e;--primary-dark:#0b5c56;--on-primary:#fff;--blue:#1d5fa8;--blue-soft:#e8f1fb;
-  --green:#1e7a46;--green-soft:#e7f5ec;--amber:#8a5a00;--amber-soft:#fff3d6;--red:#b42318;--red-soft:#fdeceb;
-  --radius:16px;--shadow:0 1px 2px rgba(16,50,60,.05),0 6px 20px rgba(16,50,60,.05);
+  --bg:#faf6f0;--surface:#fffdfa;--soft:#f1ece3;--text:#2e3a36;--muted:#5f6d66;--border:#e8dfd2;
+  --primary:#46735f;--primary-dark:#38604f;--on-primary:#fff;--blue:#3f678a;--blue-soft:#ebf1f4;
+  --green:#2f6b47;--green-soft:#e8f2e9;--amber:#805708;--amber-soft:#fcf0d8;--red:#a93226;--red-soft:#fbeae6;
+  --dadi:#a0522f;--dadi-soft:#fbeee3;--gold:#d9a441;--lavender:#f1ecf6;
+  --radius:22px;--shadow:0 1px 2px rgba(84,62,40,.04),0 10px 30px rgba(84,62,40,.07);
+  --lift:0 4px 8px rgba(84,62,40,.06),0 18px 40px rgba(84,62,40,.12);
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Noto Sans Devanagari",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Noto Serif Devanagari",serif;
 }
 :root[data-theme=dark]{
-  --bg:#0d1a1e;--surface:#14252b;--soft:#1a3037;--text:#e8f2f3;--muted:#a9c2c7;--border:#2a434b;
-  --primary:#2dd4bf;--primary-dark:#5eead4;--on-primary:#062a27;--blue:#8cc2ff;--blue-soft:#172c44;
-  --green:#7ddba3;--green-soft:#133324;--amber:#ffd27a;--amber-soft:#3a2d0d;--red:#ff9b93;--red-soft:#43191a;
+  --bg:#151b19;--surface:#1d2522;--soft:#27312d;--text:#ece8e0;--muted:#adb9b2;--border:#34403b;
+  --primary:#8fc7ad;--primary-dark:#a8d8c1;--on-primary:#10241b;--blue:#9cc3e0;--blue-soft:#1d2b36;
+  --green:#9bd6ab;--green-soft:#1c3226;--amber:#f2cd80;--amber-soft:#382d14;--red:#ffa196;--red-soft:#3f1d1a;
+  --dadi:#f0ae8a;--dadi-soft:#35251d;--gold:#e8b85c;--lavender:#282433;
+  --shadow:0 10px 30px rgba(0,0,0,.25);--lift:0 18px 40px rgba(0,0,0,.4);
   color-scheme:dark;
 }
 html{font-size:17px}
@@ -164,3 +169,97 @@ dialog::backdrop{background:rgba(6,30,36,.6)}
   #view{padding:0;max-width:none}
   .card{box-shadow:none;border:0;padding:0;margin-bottom:14px}
 }
+
+/* ---------- premium, warm layer ---------- */
+body{background:radial-gradient(900px 500px at 100% -10%,var(--dadi-soft),transparent 70%),radial-gradient(800px 500px at -10% 30%,var(--green-soft),transparent 70%),var(--bg);background-attachment:fixed}
+h1,h2,.brand strong{font-family:var(--serif);letter-spacing:-.01em}
+h1{font-size:1.8rem}
+.topbar{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand img{border-radius:50%;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--gold)}
+.brand small{color:var(--dadi);font-style:italic;font-family:var(--serif)}
+.card{transition:box-shadow .25s,transform .25s}
+.card>h2 .ico{width:38px;height:38px;padding:8px;border-radius:12px;background:var(--green-soft);color:var(--primary)}
+.btn{border-radius:99px;transition:background .2s,transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+.btn:active{transform:scale(.97)}
+input,select,textarea{border-radius:16px;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--green-soft)}
+.item{border-radius:16px;transition:background .3s,border-color .2s}
+.item.taken .badge.good{animation:pop .4s ease}
+.tile{border-radius:var(--radius);transition:transform .2s,box-shadow .2s,background .2s}
+.tile:hover{transform:translateY(-4px);box-shadow:var(--lift)}
+.progress i{background:linear-gradient(90deg,var(--primary),var(--gold));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.nav a{border-radius:99px;transition:background .2s,color .2s,transform .2s}
+.nav a:hover{transform:translateX(3px)}
+
+/* Dadi's face, used wherever she speaks */
+.dadi-face{display:inline-block;flex:none;width:44px;height:44px;border-radius:50%;background:url(/static/img/dadi.svg) center/cover;box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--gold)}
+.dadi-face.big{width:108px;height:108px;animation:float 5s ease-in-out infinite}
+.halo{position:relative;display:inline-grid;place-items:center}
+.halo::before,.halo::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold);opacity:0;animation:ripple 3.6s ease-out infinite}
+.halo::after{animation-delay:1.8s}
+
+/* Chat is the heart of the app */
+.nav a[data-nav=ask]{background:var(--dadi-soft);color:var(--dadi);border:1.5px solid color-mix(in srgb,var(--dadi) 30%,transparent)}
+.nav a[data-nav=ask] .dadi-face{width:28px;height:28px}
+.nav a[data-nav=ask][aria-current=page]{background:linear-gradient(120deg,#a0522f,#b96d3f);color:#fff}
+.dadi-card{display:flex;gap:20px;align-items:center;background:linear-gradient(120deg,var(--dadi-soft),var(--surface) 75%);border:1.5px solid color-mix(in srgb,var(--dadi) 28%,transparent);box-shadow:var(--lift)}
+.dadi-card h2{color:var(--dadi);margin-bottom:4px;font-size:1.35rem}
+.ask-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;margin:10px 0;padding:8px 8px 8px 20px;border-radius:99px;background:var(--surface);border:1.5px solid var(--border);color:var(--muted);text-decoration:none;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.ask-bar:hover{transform:translateY(-2px);border-color:var(--dadi)}
+.ask-bar b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#a0522f;color:#fff;flex:none}
+
+.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,#35594a,#4f7d6a 55%,#8a7a55);color:#fff}
+.hero::after{content:'';position:absolute;right:-70px;top:-90px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(255,224,170,.35),transparent 65%);animation:breathe 7s ease-in-out infinite}
+.hero>*{position:relative;z-index:1}
+.stat{border:1px solid rgba(255,255,255,.18);border-radius:18px}
+.stat b{font-family:var(--serif)}
+
+.chat-head{display:flex;gap:16px;align-items:center}
+.chat-head .dadi-face{width:60px;height:60px}
+.online{display:inline-block;width:9px;height:9px;border-radius:50%;background:#4caf6e;margin-right:6px;animation:breathe 2.4s ease-in-out infinite}
+.turn{display:flex;gap:12px;align-items:flex-start;max-width:min(780px,100%)}
+.turn .dadi-face{width:40px;height:40px;margin-top:4px}
+.turn .msg{min-width:0}
+.msg{border-radius:22px;box-shadow:var(--shadow);animation:pop .35s ease}
+.turn .msg{border-top-left-radius:6px;background:var(--surface)}
+.msg.user{border-bottom-right-radius:6px;background:linear-gradient(135deg,#46735f,#3b6552);color:#fff;border:0}
+.msg h3{font-family:var(--serif)}
+.welcome{text-align:center;padding:30px 18px;background:linear-gradient(180deg,var(--dadi-soft),var(--surface) 65%)}
+.welcome h2{font-size:1.55rem;color:var(--dadi);margin-top:18px}
+.welcome .chips{justify-content:center}
+.typing{display:inline-flex;gap:5px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--dadi);animation:bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+.composer{background:linear-gradient(transparent,var(--bg) 30%)}
+.composer form{background:var(--surface);border:1.5px solid color-mix(in srgb,var(--dadi) 35%,var(--border));border-radius:32px;padding:6px;box-shadow:var(--lift)}
+.composer form:focus-within{border-color:var(--dadi)}
+.composer textarea{border:0;background:transparent;box-shadow:none}
+.composer .icon-btn{border-radius:50%;width:52px;height:52px}
+.composer .btn-primary{background:#a0522f;border-color:#a0522f}
+
+dialog[open]{animation:pop .25s ease}
+/* Entrance animations run on navigation only, not on every data change. */
+#view.enter .card,#view.enter .tile,#view.enter details{animation:rise .55s cubic-bezier(.2,.8,.2,1) backwards}
+#view.enter .grid>:nth-child(2),#view.enter .stack>:nth-child(2),#view.enter .tile:nth-child(2){animation-delay:.08s}
+#view.enter .grid>:nth-child(3),#view.enter .stack>:nth-child(3),#view.enter .tile:nth-child(3){animation-delay:.16s}
+#view.enter .grid>:nth-child(n+4),#view.enter .stack>:nth-child(n+4),#view.enter .tile:nth-child(n+4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes ripple{0%{transform:scale(.95);opacity:.7}100%{transform:scale(1.3);opacity:0}}
+@keyframes breathe{50%{opacity:.55;transform:scale(1.08)}}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-6px);opacity:1}}
+
+@media(max-width:860px){
+  .nav a:hover{transform:none}
+  .nav a[data-nav=ask]{background:transparent;border:0;color:var(--dadi)}
+  .nav a[data-nav=ask] .dadi-face{width:52px;height:52px;margin-top:-28px}
+  .nav a[data-nav=ask][aria-current=page]{background:var(--dadi-soft);color:var(--dadi)}
+}
+@media(max-width:520px){
+  .dadi-card{flex-direction:column;text-align:center;gap:14px}
+  .turn{gap:8px}.turn .dadi-face{width:30px;height:30px}
+  .chat-head .dadi-face{width:48px;height:48px}
+}
+@media print{body{background:#fff}}
