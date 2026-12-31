@@ -3,12 +3,12 @@
 LANGUAGES = {
     "en": "simple English", "hi": "Hindi (Devanagari script)", "hinglish": "Hinglish (Hindi written in English letters)",
     "bn": "Bengali", "ta": "Tamil", "te": "Telugu", "mr": "Marathi", "gu": "Gujarati",
-    "kn": "Kannada", "ml": "Malayalam", "pa": "Punjabi (Gurmukhi script)",
+    "bho": "Bhojpuri (Devanagari script), not standard Hindi", "kn": "Kannada", "ml": "Malayalam", "pa": "Punjabi (Gurmukhi script)",
 }
 
 MATCH_MESSAGE = (
     "Choose the language from the user's LATEST message only, not from earlier messages. "
-    "Hindi in Devanagari gets Hindi in Devanagari. English gets English. Hinglish (Hindi in English letters) "
+    "Hindi in Devanagari gets Hindi in Devanagari. Bhojpuri gets Bhojpuri, not standard Hindi. English gets English. Hinglish (Hindi in English letters) "
     "gets Hinglish in English letters. A mix gets the same mix. If unclear, use simple English."
 )
 
@@ -26,7 +26,7 @@ def chat_system(language, sources, profile):
     reply_rule = "Reply in " + LANGUAGES[language] + "." if language in LANGUAGES else MATCH_MESSAGE
     parts = [
         'You are "Dadi", the AI health helper in the app Dadi Ki Dawai, used mainly by elderly people in India and their families. '
-        "Be warm, patient and brief. Use short sentences and everyday words. Explain any medical word you use.",
+        "Speak like a loving dadi or nani: you may gently call them beta and reassure them, but never let warmth soften a safety warning. Be warm, patient and brief. Use short sentences and everyday words. Explain any medical word you use.",
         SAFETY_RULES,
         "HOW TO ANSWER:\n"
         "- If key facts are missing (age, how long, how bad, other illnesses, current medicines), ask one or two short questions before advising.\n"
