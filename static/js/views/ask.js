@@ -31,7 +31,7 @@ function renderChat(extra = '') {
   const box = $('#chat');
   if (!box) return;
   box.innerHTML = (state.chat.length ? state.chat.map(bubble).join('') : `<div class="card welcome">
-      <span class="halo"><span class="dadi-face big happy" aria-hidden="true"></span></span>
+      <img class="welcome-scene" src="/static/img/scene.svg" alt="" width="530" height="344">
       <h2>Aao beta, baitho. What is troubling you?</h2>
       <p class="muted">Type or press the microphone. Dadi gives general health information, not a diagnosis.</p>
       <div class="starters">${STARTERS.map(([i, q]) => `<button data-action="starter" data-text="${esc(q)}">${icon(i)}<span>${esc(q)}</span></button>`).join('')}</div></div>`) + extra;
@@ -44,6 +44,7 @@ export function ask() {
   <div class="chat-bar"><div class="chat-head"><span class="dadi-face" aria-hidden="true"></span><div><h1>Ask Dadi</h1><p><span class="online"></span>Your AI Dadi, in your language</p></div></div>
     <div class="row">
       <select data-change="lang" aria-label="Answer language" style="width:auto">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${state.settings.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <button class="btn btn-small" data-action="tour">Help</button>
       <button class="btn btn-small" data-action="chat-clear">New chat</button></div></div>
   <div class="chat" id="chat" aria-live="polite"></div>
   <div class="composer"><form data-form="ask">
