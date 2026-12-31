@@ -31,7 +31,7 @@ export function dialog(title, html) {
 export const closeDialog = () => { const d = $('#dialog'); if (d.open) d.close(); };
 
 export const loading = text => `<div class="loading" role="status"><span class="spinner"></span>${esc(text)}</div><div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>`;
-export const empty = (ico, text, extra = '') => `<div class="empty"><span class="dadi-face" aria-hidden="true"></span><p>${esc(text)}</p>${extra}</div>`;
+export const empty = (ico, text, extra = '') => `<div class="empty"><img src="/static/img/gudiya.svg" alt="" width="76" height="124"><p>${esc(text)}</p>${extra}</div>`;
 export const ring = (fraction, tone, ico) => {
   const pct = Math.round(Math.min(1, Math.max(0, fraction || 0)) * 100);
   return `<span class="ring" style="--tone:var(--${tone})" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle class="${pct ? '' : 'zero'}" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${pct} 100"/></svg>${icon(ico)}</span>`;
@@ -128,12 +128,12 @@ export async function fileToDataUrl(file) {
 
 export const VOICE_LANG = { en: 'en-IN', hi: 'hi-IN', hinglish: 'hi-IN', bho: 'hi-IN', bn: 'bn-IN', ta: 'ta-IN', te: 'te-IN', mr: 'mr-IN', gu: 'gu-IN', kn: 'kn-IN', ml: 'ml-IN', pa: 'pa-IN' };
 
-export function speak(text) {
+export function speak(text, lang) {
   if (!('speechSynthesis' in window)) return toast('This phone cannot read aloud.');
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text.replace(/[#*_`]|\[\d+\]/g, ''));
   // With automatic language, pick a Hindi voice when the text is in Devanagari.
-  u.lang = VOICE_LANG[state.settings.lang] || (/[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN');
+  u.lang = lang || VOICE_LANG[state.settings.lang] || (/[\u0900-\u097F]/.test(text) ? 'hi-IN' : 'en-IN');
   u.rate = 0.9;
   speechSynthesis.speak(u);
 }
