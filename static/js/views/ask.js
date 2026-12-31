@@ -1,8 +1,8 @@
 // The assistant: text and voice, any supported language.
 import { state, update, save } from '../store.js';
-import { actions, forms, view, $, esc, icon, loading, errorBox, api, toast, markdown, emergencyHtml, aiConsent, speak, download, VOICE_LANG } from '../ui.js';
+import { actions, forms, view, $, esc, icon, errorBox, api, toast, markdown, emergencyHtml, aiConsent, speak, download, VOICE_LANG } from '../ui.js';
 
-export const LANGS = { auto: 'Same as my message', en: 'English', hi: 'हिन्दी', hinglish: 'Hinglish', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', mr: 'मराठी', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' };
+export const LANGS = { auto: 'Same as my message', en: 'English', hi: 'हिन्दी', hinglish: 'Hinglish', bho: 'भोजपुरी', bn: 'বাংলা', ta: 'தமிழ்', te: 'తెలుగు', mr: 'मराठी', gu: 'ગુજરાતી', kn: 'ಕನ್ನಡ', ml: 'മലയാളം', pa: 'ਪੰਜਾਬੀ' };
 
 const STARTERS = [
   'I have had fever and body ache since yesterday', 'What does HbA1c mean?',
@@ -12,23 +12,27 @@ const STARTERS = [
 
 let busy = false, recognition = null;
 
+const fromDadi = html => `<div class="turn"><span class="dadi-face" aria-hidden="true"></span><div class="msg">${html}</div></div>`;
+const thinking = () => fromDadi('<span role="status">Dadi is thinking <span class="typing"><i></i><i></i><i></i></span></span>');
+
 function bubble(m, i) {
   if (m.role === 'user') return `<div class="msg user">${esc(m.content)}</div>`;
-  if (m.error) return `${emergencyHtml(m.emergency)}<div class="msg">${errorBox(m.content)}<button class="btn" data-action="retry">Try again</button></div>`;
+  if (m.error) return `${emergencyHtml(m.emergency)}${fromDadi(`${errorBox(m.content)}<button class="btn" data-action="retry">Try again</button>`)}`;
   const sources = m.sources?.length
     ? `<div class="sources"><strong>Sources</strong><ol>${m.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>, ${esc(s.publisher)}</li>`).join('')}</ol></div>`
     : '<div class="sources muted">General AI information, not checked against a source. Confirm anything important with a doctor.</div>';
-  return `${emergencyHtml(m.emergency)}<div class="msg">${markdown(m.content)}${sources}
+  return `${emergencyHtml(m.emergency)}${fromDadi(`${markdown(m.content)}${sources}
     <div class="row"><button class="btn btn-small" data-action="speak" data-i="${i}">${icon('volume')} Read aloud</button>
     <button class="btn btn-small" data-action="copy" data-i="${i}">Copy</button>
-    <button class="btn btn-small" data-action="save-answer" data-i="${i}">Save</button></div></div>`;
+    <button class="btn btn-small" data-action="save-answer" data-i="${i}">Save</button></div>`)}`;
 }
 
 function renderChat(extra = '') {
   const box = $('#chat');
   if (!box) return;
-  box.innerHTML = (state.chat.length ? state.chat.map(bubble).join('') : `<div class="card">
-      <h2>Namaste! What is troubling you?</h2>
+  box.innerHTML = (state.chat.length ? state.chat.map(bubble).join('') : `<div class="card welcome">
+      <span class="halo"><span class="dadi-face big" aria-hidden="true"></span></span>
+      <h2>Aao beta, baitho. What is troubling you?</h2>
       <p class="muted">Type or press the microphone. Dadi gives general health information, not a diagnosis.</p>
       <div class="chips">${STARTERS.map(s => `<button class="btn btn-small" data-action="starter" data-text="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`) + extra;
   const last = box.lastElementChild;
@@ -37,7 +41,7 @@ function renderChat(extra = '') {
 
 export function ask() {
   view().innerHTML = `
-  <div class="page-head"><div><h1>Ask Dadi</h1><p>Health questions in your language.</p></div>
+  <div class="page-head"><div class="chat-head"><span class="dadi-face" aria-hidden="true"></span><div><h1>Ask Dadi</h1><p><span class="online"></span>Your AI Dadi, in your language</p></div></div>
     <div class="row">
       <select data-change="lang" aria-label="Answer language" style="width:auto">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${state.settings.lang === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
       <button class="btn btn-small" data-action="chat-clear">New chat</button></div></div>
@@ -68,13 +72,13 @@ async function sendMessage(message) {
   if (input) input.value = '';
   const history = state.chat.filter(m => !m.error).slice(-10).map(m => ({ role: m.role, content: m.content.slice(0, 2000) }));
   update(s => { s.chat.push({ role: 'user', content: message }); });
-  renderChat(loading('Dadi is thinking...'));
+  renderChat(thinking());
 
   // Show any red-flag warning straight away, without waiting for the answer.
   let warned = [];
   check.then(list => {
     warned = list;
-    if (busy && warned.length) renderChat(emergencyHtml(warned) + loading('Dadi is thinking...'));
+    if (busy && warned.length) renderChat(emergencyHtml(warned) + thinking());
   });
 
   let reply;
