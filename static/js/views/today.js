@@ -65,6 +65,13 @@ export function today() {
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   const tip = TIPS[Math.floor(now.getTime() / 86400000) % TIPS.length];
 
+  // What Dadi says is decided by today's real records.
+  const waiting = doses.filter(d => d.status === 'due' || d.status === 'missed').length;
+  const says = waiting ? 'Beta, your medicine is waiting. Please check the list below.'
+    : doses.length && taken === doses.length ? 'Shabash, beta! All of today\u2019s medicines are marked.'
+    : (daily.water || 0) < 3 ? 'Beta, have a glass of water. Small sips through the day.'
+    : 'Aao beta, how are you feeling today?';
+
   view().innerHTML = `
   <div class="stack">
     <section class="card hero">
@@ -75,6 +82,14 @@ export function today() {
         <div class="stat"><b>${daily.water || 0}/${state.settings.waterGoal}</b>glasses of water</div>
         <div class="stat"><b>${daily.walk || 0}</b>minutes walked</div>
         <div class="stat"><b>${week.percent === null ? '–' : week.percent + '%'}</b>doses taken this week</div>
+      </div>
+    </section>
+    <section class="card dadi-card">
+      <span class="halo"><span class="dadi-face big" aria-hidden="true"></span></span>
+      <div class="grow">
+        <h2>Talk to Dadi</h2>
+        <p>${says}</p>
+        <a class="ask-bar" href="#/ask"><span>Tell me what is troubling you\u2026</span><b>${icon('mic')}</b></a>
       </div>
     </section>
     ${!state.profile.name && !state.meds.length ? `<div class="note"><strong>Welcome!</strong> Start by adding your medicines, then your emergency contacts.
