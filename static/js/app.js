@@ -10,8 +10,11 @@ import { wellness } from './views/wellness.js';
 import { family, careView, stopCareView, syncFamily } from './views/care.js';
 import { more, appointments, summary, settings, applySettings, restore } from './views/more.js';
 import { firstaid } from './views/firstaid.js';
+import { help } from './views/help.js';
+import { decorate, endTour } from './guide.js';
 
-const routes = { today, medicines, ask, records, wellness, family, more, appointments, summary, settings, firstaid };
+const routes = { today, medicines, ask, records, wellness, family, more, appointments, summary, settings, firstaid, help };
+const show = name => { routes[name](); decorate(name, view()); };
 let current = 'today';
 let entering;
 
@@ -20,6 +23,7 @@ function route(moved = true) {
   const [, name = 'today', ...args] = location.hash.split('/');
   stopCareView();
   closeDialog();
+  endTour();
   current = routes[name] || name === 'care' ? name : 'today';
   document.querySelectorAll('[data-nav]').forEach(a => {
     const on = a.dataset.nav === current;
@@ -28,7 +32,7 @@ function route(moved = true) {
   document.body.dataset.section = current;
   movePill();
   if (current === 'care') careView(args[0], args[1]);
-  else routes[current]();
+  else show(current);
   if (moved) {
     window.scrollTo(0, 0);
     view().classList.remove('enter');
@@ -67,7 +71,7 @@ onChange(() => {
     if (!liveViews.has(current)) return;
     const y = window.scrollY;
     const open = [...document.querySelectorAll('#view details')].map(d => d.open);
-    routes[current]();
+    show(current);
     document.querySelectorAll('#view details').forEach((d, i) => { if (open[i] !== undefined) d.open = open[i]; });
     window.scrollTo(0, y);
   });
@@ -119,7 +123,7 @@ setInterval(() => {
   checkReminders();
   if (current === 'today' && !document.activeElement?.matches('input,textarea,select') && !$('#dialog').open) {
     if (dayKey() !== shownDay) shownDay = dayKey();
-    routes.today();
+    show('today');
   }
 }, 60000);
 
