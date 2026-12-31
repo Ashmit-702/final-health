@@ -25,6 +25,8 @@ function route(moved = true) {
     const on = a.dataset.nav === current;
     on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   });
+  document.body.dataset.section = current;
+  movePill();
   if (current === 'care') careView(args[0], args[1]);
   else routes[current]();
   if (moved) {
@@ -36,6 +38,23 @@ function route(moved = true) {
     entering = setTimeout(() => view().classList.remove('enter'), 900);
   }
 }
+
+function movePill() {
+  const nav = $('.nav');
+  const link = nav.querySelector('[aria-current=page]');
+  const pill = $('.nav-pill');
+  // Ask Dadi has its own highlight; hidden links have no size.
+  const show = link && link.offsetWidth && link.dataset.nav !== 'ask';
+  pill.style.setProperty('--w', show ? `${link.offsetWidth}px` : '0px');
+  pill.style.setProperty('--h', show ? `${link.offsetHeight}px` : '0px');
+  if (show) {
+    pill.style.setProperty('--x', `${link.offsetLeft}px`);
+    pill.style.setProperty('--y', `${link.offsetTop}px`);
+  }
+}
+window.addEventListener('resize', movePill);
+// Text size changes move the links too.
+new ResizeObserver(movePill).observe(document.querySelector('.nav'));
 
 // Redraw after data changes, but never under someone who is typing.
 const liveViews = new Set(['today', 'medicines', 'records', 'wellness', 'family', 'appointments']);
