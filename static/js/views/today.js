@@ -1,17 +1,8 @@
 // Home dashboard: what needs doing today.
 import { state, update, uid } from '../store.js';
 import { actions, forms, view, $, esc, icon, ring, empty, dialog, api, toast } from '../ui.js';
+import { moodCard, gardenCard, quizCard } from './corner.js';
 import { dayKey, dosesFor, adherence, daysOfStock, nice12, addDays } from '../logic.js';
-
-const TIPS = [
-  ['Aim for less than one level teaspoon (5 g) of salt in a whole day, including pickle and papad.', 'WHO', 'https://www.who.int/news-room/fact-sheets/detail/salt-reduction'],
-  ['Fill about half your plate with vegetables and fruit.', 'ICMR-NIN dietary guidelines', 'https://www.nin.res.in/'],
-  ['Regular walking helps blood pressure, sugar, mood and sleep. Small amounts count.', 'WHO', 'https://www.who.int/news-room/fact-sheets/detail/physical-activity'],
-  ['Older adults benefit from balance and strength exercises to help prevent falls.', 'WHO', 'https://www.who.int/news-room/fact-sheets/detail/falls'],
-  ['High blood pressure often has no symptoms. Get it checked even when you feel well.', 'WHO', 'https://www.who.int/news-room/fact-sheets/detail/hypertension'],
-  ['Carry an up-to-date list of your medicines to every doctor visit.', 'NHS', 'https://www.nhs.uk/medicines/'],
-  ['Wash hands with soap before eating and after using the toilet.', 'WHO', 'https://www.who.int/health-topics/hand-hygiene'],
-];
 
 export const doseRow = (d, day) => {
   const label = { taken: ['good', 'Taken'], skipped: ['', 'Skipped'], missed: ['warn', 'Not marked'], due: ['warn', 'Due now'], later: ['', 'Later'] }[d.status];
@@ -65,7 +56,6 @@ export function today() {
   const time = hour < 5 || hour >= 21 ? 'night' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
   const greet = { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', night: 'Good evening' }[time];
   const namaste = { morning: 'Suprabhat', afternoon: 'Namaste', evening: 'Shubh sandhya', night: 'Shubh ratri' }[time];
-  const tip = TIPS[Math.floor(now.getTime() / 86400000) % TIPS.length];
 
   // What Dadi says is decided by today's real records and the time of day.
   const waiting = doses.filter(d => d.status === 'due' || d.status === 'missed').length;
@@ -76,7 +66,6 @@ export function today() {
     : (daily.water || 0) < 3 ? 'Beta, have a glass of water. Small sips through the day.'
     : time === 'morning' ? 'Aao beta, did you have your breakfast?'
     : 'Aao beta, how are you feeling today?';
-  const mood = waiting ? 'care' : allDone ? 'happy' : '';
   const next = doses.find(d => d.status === 'due' || d.status === 'missed') || doses.find(d => d.status === 'later');
   const water = daily.water || 0, walk = daily.walk || 0;
 
@@ -84,14 +73,12 @@ export function today() {
   <div class="stack">
     <section class="card hero" data-time="${time}">
       <div class="hero-main">
-        <button class="dadi-btn halo" data-action="dadi-says" aria-label="Hear a word from Dadi"><span class="dadi-face big ${mood}"></span></button>
-        <div class="grow">
-          <p class="eyebrow">${namaste} · ${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <h1>${greet}${state.profile.name ? ', ' + esc(state.profile.name) : ''}</h1>
-          <p class="speech" id="dadi-speech" aria-live="polite">${says}</p>
-          <a class="ask-bar" href="#/ask"><span>Tell me what is troubling you…</span><b>${icon('mic')}</b></a>
-          <div class="hero-chips">${['I feel tired today', 'I cannot sleep well', 'What should I eat?'].map(q => `<button data-action="quick-ask" data-text="${q}">${q}</button>`).join('')}</div>
-        </div>
+        <div class="hero-words"><p class="eyebrow">${namaste} · ${now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1>${greet}${state.profile.name ? ', ' + esc(state.profile.name) : ''}</h1></div>
+        <div class="hero-stage"><p class="speech" id="dadi-speech" aria-live="polite">${says}</p>
+          <button class="scene-btn" data-action="dadi-says" aria-label="Hear a word from Dadi"><img src="/static/img/scene.svg" alt="" width="530" height="344"></button></div>
+        <div class="hero-ask"><a class="ask-bar" href="#/ask"><span>Tell me what is troubling you…</span><b>${icon('mic')}</b></a>
+          <div class="hero-chips"><button class="guide-btn" data-action="tour">${icon('spark')} Gudiya, show me around</button>${['I feel tired today', 'I cannot sleep well'].map(q => `<button data-action="quick-ask" data-text="${q}">${q}</button>`).join('')}</div></div>
       </div>
     </section>
     <section class="stats" aria-label="Today at a glance">
@@ -109,6 +96,7 @@ export function today() {
       <div class="row"><a class="btn btn-primary" href="#/medicines">Add medicines</a><a class="btn" href="#/settings">Add my details</a></div></div>` : ''}
     <div id="today-warnings"></div>
     ${low.map(m => `<div class="note warn"><strong>Refill soon:</strong> ${esc(m.name)} has about ${daysOfStock(m)} day(s) left.</div>`).join('')}
+    <div class="grid">${moodCard()}${gardenCard()}</div>
     <div class="grid">
       <div class="stack">
         <section class="card"><h2>${icon('pill')} Today's medicines</h2>
@@ -126,19 +114,13 @@ export function today() {
         </section>
       </div>
       <div class="stack">
-        <section class="card"><h2>Quick actions</h2><div class="tiles">
-          <a class="tile" href="#/ask">${icon('mic')}Ask Dadi</a>
-          <a class="tile" href="#/records">${icon('file')}Read a report</a>
-          <button class="tile" data-action="water" data-n="1">${icon('drop')}Drank water</button>
-          <a class="tile" href="#/firstaid">${icon('aid')}First aid</a>
-        </div></section>
+        ${quizCard()}
         <section class="card"><h2>${icon('calendar')} Coming up</h2>
           ${appts.length ? `<ul class="list">${appts.map(a => `<li class="item"><span class="grow"><strong>${esc(a.title)}</strong><br>
             <span class="muted small">${esc(a.date)} ${nice12(a.time)} ${esc(a.place)}</span></span></li>`).join('')}</ul>` : '<p class="muted">No appointments in the next 30 days.</p>'}
           <a class="btn btn-small" href="#/appointments">Manage appointments</a>
         </section>
-        <section class="card tip"><h2>${icon('leaf')} Today's tip</h2><p>${esc(tip[0])}</p>
-          <p class="small muted">Source: <a href="${tip[2]}" target="_blank" rel="noopener">${esc(tip[1])}</a></p></section>
+        <a class="card help-link" href="#/help"><span class="grow"><strong>Free government help</strong><br><span class="small">Elderline, the 70+ health card, free doctor video calls</span></span>${icon('phone')}</a>
       </div>
     </div>
   </div>`;
@@ -173,7 +155,6 @@ actions['dadi-says'] = () => {
   el.style.animation = 'none';
   void el.offsetWidth;
   el.style.animation = '';
-  document.querySelector('.dadi-btn .dadi-face').className = 'dadi-face big happy';
 };
 
 export function sos() {
