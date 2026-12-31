@@ -7,13 +7,15 @@ import { stopSharing } from './care.js';
 export function more() {
   const tiles = [['wellness', 'heart', 'Wellness'], ['appointments', 'calendar', 'Appointments'], ['family', 'users', 'Family care'],
     ['summary', 'print', 'Doctor summary'], ['firstaid', 'aid', 'First aid'], ['settings', 'settings', 'Settings and privacy']];
-  view().innerHTML = `<h1>More</h1><div class="tiles">${tiles.map(([h, i, t]) => `<a class="tile" href="#/${h}">${icon(i)}${t}</a>`).join('')}</div>`;
+  const hints = { wellness: 'Water, sleep, food', appointments: 'Doctor visits', family: 'Contacts and sharing', summary: 'One page for the doctor', firstaid: 'Works offline', settings: 'Text size, privacy' };
+  view().innerHTML = `<div class="page-head"><div><h1>More</h1><p>Everything else, beta.</p></div></div>
+    <div class="tiles big">${tiles.map(([h, i, t]) => `<a class="tile" href="#/${h}">${icon(i)}<span>${t}<br><small>${hints[h]}</small></span></a>`).join('')}</div>`;
 }
 
 export function appointments() {
   const today = dayKey();
   const sorted = [...state.appts].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
-  const row = a => `<li class="item"><span class="grow"><strong>${esc(a.title)}</strong><br><span class="small">${esc(a.date)} ${nice12(a.time)} ${esc(a.place)}</span>
+  const row = a => `<li class="item"><span class="date-tile"><b>${Number(a.date.slice(8))}</b>${new Date(`${a.date}T12:00`).toLocaleDateString('en-IN', { month: 'short' })}</span><span class="grow"><strong>${esc(a.title)}</strong><br><span class="small">${esc(a.date)} ${nice12(a.time)} ${esc(a.place)}</span>
     ${a.notes ? `<br><span class="small muted">${esc(a.notes)}</span>` : ''}</span><button class="btn btn-small" data-action="appt-delete" data-id="${a.id}">Delete</button></li>`;
   const upcoming = sorted.filter(a => a.date >= today), past = sorted.filter(a => a.date < today).reverse();
   view().innerHTML = `<div class="page-head"><div><h1>Appointments</h1><p>Doctor visits and tests.</p></div></div>
@@ -41,7 +43,7 @@ export function summary() {
   view().innerHTML = `
   <div class="page-head no-print"><div><h1>Doctor visit summary</h1><p>One page to show or print.</p></div>
     <button class="btn btn-primary" data-action="print">${icon('print')} Print or save as PDF</button></div>
-  <div class="card">
+  <div class="card summary-sheet">
     <h2>Health summary: ${esc(p.name || 'Name not set')}</h2>
     <p class="muted">Prepared ${new Date().toLocaleDateString('en-IN', { dateStyle: 'long' })} from records entered by the patient or family. Not a medical record.</p>
     <table>${[['Age / sex', [p.age, p.sex].filter(Boolean).join(' / ')], ['Blood group', p.bloodGroup], ['Conditions', p.conditions], ['Allergies', p.allergies]].map(r => `<tr><th>${r[0]}</th><td>${esc(r[1] || 'not given')}</td></tr>`).join('')}</table>
@@ -62,7 +64,7 @@ export function settings() {
   const select = (name, label, value, options) => `<label class="field">${label}<select name="${name}">${options.map(([v, t]) => `<option value="${v}" ${String(value) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
   view().innerHTML = `<div class="page-head"><div><h1>Settings and privacy</h1></div></div>
   <div class="grid">
-    <section class="card"><h2>My details</h2><form data-form="profile">
+    <section class="card"><h2>${icon('users')} My details</h2><form data-form="profile">
       <div class="cols">${input('name', 'Name', p.name, 'maxlength="60"')}${input('age', 'Age', p.age, 'type="number" min="0" max="120"')}
       ${select('sex', 'Sex', p.sex, [['', 'Not stated'], ['female', 'Female'], ['male', 'Male'], ['other', 'Other']])}
       ${select('bloodGroup', 'Blood group', p.bloodGroup, ['', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map(x => [x, x || 'Not known']))}</div>
@@ -71,14 +73,14 @@ export function settings() {
       ${input('doctor', 'Doctor name and phone', p.doctor, 'maxlength="100"')}
       <label class="check"><input type="checkbox" name="shareWithAI" ${p.shareWithAI ? 'checked' : ''}> Let Dadi use my age, conditions, allergies and medicine names when answering (they are sent with each question)</label>
       <button class="btn btn-primary btn-block">Save my details</button></form></section>
-    <section class="card"><h2>Easy reading and reminders</h2><form data-form="prefs">
+    <section class="card"><h2>${icon('settings')} Easy reading and reminders</h2><form data-form="prefs">
       ${select('textSize', 'Text size', s.textSize, [['normal', 'Normal'], ['large', 'Large'], ['xlarge', 'Extra large']])}
       ${select('theme', 'Colours', s.theme, [['light', 'Light'], ['dark', 'Dark']])}
       <div class="cols">${input('waterGoal', 'Water goal (glasses)', s.waterGoal, 'type="number" min="1" max="20"')}${input('walkGoal', 'Walking goal (minutes)', s.walkGoal, 'type="number" min="5" max="180"')}</div>
       <label class="check"><input type="checkbox" name="notify" ${s.notify ? 'checked' : ''}> Show a notification when medicine is due (while the app is open)</label>
       <label class="check"><input type="checkbox" name="speak" ${s.speak ? 'checked' : ''}> Read Dadi's answers aloud automatically</label>
       <button class="btn btn-primary btn-block">Save</button></form></section>
-    <section class="card"><h2>My data and privacy</h2>
+    <section class="card"><h2>${icon('file')} My data and privacy</h2>
       <ul class="small"><li>Records stay in this browser. There is no account.</li>
       <li>Questions and uploads you send to Dadi are processed by an AI company (Groq) and are not saved by this app's server.</li>
       <li>To ground answers, only a topic or medicine name is sent to MedlinePlus or openFDA.</li>
@@ -90,11 +92,17 @@ export function settings() {
         <button class="btn btn-danger" data-action="wipe">Delete all my data</button></div>
       <p class="small muted">The backup is a plain file with your health information (photos not included). Keep it private.</p>
     </section>
-    <section class="card"><h2>About</h2>
+    <section class="card"><div class="about"><span class="dadi-face happy" aria-hidden="true"></span><h2>About</h2></div>
       <p>Dadi Ki Dawai gives reminders, record keeping and general health information. It is not a doctor or a medical device, and it does not diagnose or prescribe.</p>
       <p class="small muted">Information sources: MedlinePlus, openFDA / DailyMed, WHO, NHS, ICMR-NIN. AI answers can still be wrong.</p></section>
   </div>`;
 }
+
+actions.theme = () => {
+  state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+  applySettings();
+  save();
+};
 
 export const applySettings = () => {
   document.documentElement.dataset.size = state.settings.textSize;
