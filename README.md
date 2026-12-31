@@ -2,12 +2,14 @@
 
 A daily health companion for elderly people in India and their families.
 
-- **Today:** medicines due, checklist, appointments, water and walking.
+- **Today:** medicines due, checklist, appointments, mood check-in, a tulsi plant that grows with self-care, and a daily true-or-not question with its source.
+- **Gudiya's help:** a step-by-step tour of each page in English or Hindi, with read aloud.
+- **Free help:** official services for older people (Elderline, Ayushman Vay Vandana, eSanjeevani, Jan Aushadhi, Tele-MANAS).
 - **Medicines:** schedule, history, refill warning, repeated-ingredient and interaction warnings, prescription reading, calendar alarms.
 - **Ask Dadi:** text and voice in 12 languages, including Bhojpuri, with sources where available and rule-based emergency warnings.
 - **Records:** lab report explanation and comparison, vital readings, search.
 - **Family care:** emergency contacts and end-to-end encrypted read-only sharing.
-- **Also:** wellness log, doctor visit summary, offline first aid.
+- **Also:** wellness log, guided breathing, doctor visit summary, offline first aid.
 
 Dadi Ki Dawai is not a doctor or a medical device. It does not diagnose or prescribe.
 
